@@ -2540,6 +2540,2388 @@
 </html>
 </script>
 
+<script type="text/plain" id="src-voice"><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Voice Editor</title>
+<style>
+  :root{
+    --bg:#090e1a; --panel:#0d1424; --panel2:#111a2e; --panel3:#16223c;
+    --field:#0a1120; --line:#1c2740; --line2:#2a3a5c;
+    --ink:#f3f6fc; --muted:#9aa8c2; --faint:#64748f;
+    --accent:#2f7bff; --accent2:#38bdf8;
+    --danger:#f87171; --ok:#34d399; --radius:16px;
+    --ring:0 0 0 3px rgba(47,123,255,.22);
+    --shadow-panel:0 18px 44px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.045);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Hind Siliguri",sans-serif;
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  [hidden]{display:none !important}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 16px 22px;display:flex;flex-direction:column;gap:12px}
+
+  /* ---------- First page: same style as the other tools ---------- */
+  .setup{display:flex;flex-direction:column;gap:18px;width:min(560px,100%);margin:auto;padding:8vh 0 0}
+  .choose-card{background:var(--panel2);border:1.5px dashed var(--line2);border-radius:12px;
+    color:var(--ink);padding:22px 16px;text-align:center;display:flex;flex-direction:column;
+    gap:8px;align-items:center;min-height:190px;justify-content:center;width:100%;
+    transition:border-color .15s,background .15s,box-shadow .15s}
+  .choose-card:hover{border-color:var(--accent)}
+  .choose-card.over{border-color:var(--accent);background:rgba(47,123,255,.12);box-shadow:var(--ring)}
+  .choose-card svg{width:44px;height:44px;color:var(--accent2)}
+  .choose-label{font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .choose-file{font-size:12.5px;color:var(--muted);max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .choose-card.ready{border-style:solid;border-color:var(--ok)}
+  .choose-card.ready .choose-file{color:#6ee7b7}
+  .setup .or{text-align:center;color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .import-hint{text-align:center;color:var(--faint);font-size:12.5px;margin:0;line-height:1.6}
+
+  /* ---------- Buttons (uppercase, brand tint like the other tools) ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    background:rgba(47,123,255,.12);color:#cfe4ff;border:1px solid rgba(56,189,248,.35);
+    border-radius:11px;padding:0 16px;min-height:42px;font-size:12.5px;font-weight:750;
+    letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s}
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn:hover:not(:disabled){background:rgba(47,123,255,.22);border-color:rgba(56,189,248,.6);color:#fff}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover:not(:disabled){background:#4a8bff;border-color:#4a8bff}
+  .btn.danger{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.4);color:#fecaca}
+  .btn.danger:hover:not(:disabled){background:rgba(248,113,113,.2);border-color:rgba(248,113,113,.65);color:#fff}
+  .btn.recording{background:rgba(248,113,113,.22);border-color:var(--danger);color:#fff}
+  .btn.big{min-height:50px;padding:0 26px;font-size:13.5px;border-radius:12px}
+  .btn.on{background:rgba(47,123,255,.32);border-color:var(--accent2);color:#fff}
+
+  /* ---------- Editor ---------- */
+  .panel{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-panel)}
+  .transport{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .transport .spacer{flex:1}
+  .play-btn{width:52px;height:52px;border-radius:50%;padding:0;flex:none}
+  .play-btn svg{width:22px;height:22px}
+  .clock{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:var(--field);border:1px solid var(--line);border-radius:999px;padding:8px 15px;white-space:nowrap}
+  .clock b{color:var(--ink)}
+  .file-info{color:var(--muted);font-size:12.5px;line-height:1.55;min-width:0}
+  .file-info b{color:var(--ink);font-weight:650;word-break:break-all}
+
+  .wave-scroll{overflow-x:auto;overflow-y:hidden;border-radius:12px;background:var(--field);
+    border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#2a3a5c transparent}
+  #wave{display:block;height:190px;cursor:crosshair;touch-action:none}
+  /* Playhead handle, Premiere Pro style: a big head at the top of
+     the playhead line. Grab the head with mouse or touch and drag
+     it anywhere left-right; the wide invisible hit area around the
+     head makes it easy to catch. It sits above the canvas, so
+     dragging it never starts a selection drag. */
+  .wave-inner{position:relative}
+  .playhead-handle{position:absolute;top:0;left:19px;width:38px;height:42px;z-index:5;
+    transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-start;
+    cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+  .playhead-handle svg{width:28px;height:26px;flex:none;margin-top:1px;
+    filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));transition:transform .12s ease}
+  .playhead-handle:hover svg{transform:scale(1.12)}
+  .playhead-handle:active{cursor:grabbing}
+  .playhead-handle:active svg{transform:scale(1.12)}
+  .playhead-handle:focus-visible{outline:2px solid var(--accent2);outline-offset:-2px;border-radius:8px}
+  @media (prefers-reduced-motion:reduce){.playhead-handle svg{transition:none}}
+  .wave-foot{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .sel-info{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+  .sel-info b{color:var(--accent2)}
+  .zoom-group{margin-left:auto;display:flex;gap:7px;align-items:center}
+  .zoom-group .btn{min-height:36px;padding:0 12px}
+
+  .group-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--faint);margin:0 0 10px}
+  .btn-row{display:flex;flex-wrap:wrap;gap:9px}
+  .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px 22px}
+  .slider-box{display:flex;flex-direction:column;gap:7px}
+  .slider-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .slider-head label{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .slider-head output{font-size:12.5px;color:var(--accent2);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  .slider-box input[type=range]{width:100%;accent-color:var(--accent);height:26px;margin:0}
+  .slider-box .btn{align-self:flex-start;min-height:38px}
+  .num-input{width:74px;background:var(--field);border:1px solid var(--line2);border-radius:10px;
+    padding:9px 10px;font-size:14px;color:var(--ink);text-align:center}
+  .inline-controls{display:inline-flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .inline-controls label{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .music-info{color:var(--muted);font-size:12.5px;line-height:1.55;margin:0}
+  .music-info b{color:var(--ink);font-weight:650;word-break:break-all}
+  .status{min-height:20px;color:var(--muted);font-size:13px;line-height:1.55}
+  .status.ok{color:#6ee7b7}
+  .status.err{color:#fca5a5}
+  .hint{color:var(--faint);font-size:12px;line-height:1.65;margin:0}
+  input[type=file]{display:none}
+
+  /* ---------- Audacity-style toolbar: ALL options grouped at the very top ---------- */
+  .setup{padding-top:4px}
+  .toolbar{padding:8px 14px 10px}
+  .tb-group{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;
+    padding:8px 0;border-top:1px solid var(--line)}
+  .tb-group:first-child{border-top:0;padding-top:2px}
+  .tb-group:last-child{padding-bottom:2px}
+  .tb-label{flex:0 0 86px;padding-top:9px;font-size:10.5px;font-weight:800;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
+  .tb-main{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .toolbar .btn{min-height:34px;padding:0 11px;font-size:11px;border-radius:9px;gap:6px}
+  .toolbar .btn svg{width:14px;height:14px}
+  .toolbar .btn.big{min-height:38px;padding:0 16px;font-size:12px}
+  .toolbar .play-btn{width:40px;height:40px;border-radius:50%;padding:0}
+  .toolbar .play-btn svg{width:18px;height:18px}
+  .toolbar .btn-row{gap:7px;align-items:center}
+  .toolbar .clock{font-size:12.5px;padding:6px 12px}
+  .toolbar .file-info,.toolbar .music-info{font-size:12px;margin:0}
+  .toolbar .status{margin:0;min-height:0;font-size:12.5px}
+  .toolbar .status:empty{display:none}
+  .toolbar .sliders{grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px 16px}
+  .toolbar .slider-box{gap:3px}
+  .toolbar .slider-head label{font-size:10.5px}
+  .toolbar .slider-head output{font-size:12px}
+  .toolbar .slider-box input[type=range]{height:20px}
+  .toolbar .slider-box .btn{align-self:stretch;min-height:30px;font-size:10.5px}
+  .toolbar .num-input{width:62px;padding:6px 8px;font-size:13px;border-radius:8px}
+  .toolbar .inline-controls{gap:7px}
+  .toolbar .inline-controls label{font-size:10.5px}
+  .tb-sep{width:1px;align-self:stretch;background:var(--line2);margin:2px 2px}
+  @media (max-width:640px){
+    .toolbar{padding:6px 10px 8px}
+    .tb-label{flex-basis:100%;padding-top:0}
+    .toolbar .sliders{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+    .toolbar .btn{padding:0 9px}
+  }
+  /* ---------- Static top: Download + waveform always visible ---------- */
+  .ve-static{position:sticky;top:0;z-index:30;
+    box-shadow:0 22px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.045)}
+  .ve-static .tb-group{border-top:0;padding:2px 0 10px}
+  .ve-static #wave{height:132px;width:100%}
+  .ve-static .wave-scroll{background:
+    linear-gradient(to bottom,transparent calc(50% - 1px),rgba(154,168,194,.22) calc(50% - 1px),rgba(154,168,194,.22) 50%,transparent 50%),
+    var(--field)}
+  .ve-static .wave-foot{margin-top:9px}
+  .ve-static .file-info{margin:0 0 0 auto;text-align:right}
+  /* No "Download" label. Record / Open stay on the left;
+     Download WAV and Download MP3 sit at the far right end,
+     WAV immediately left of MP3, MP3 last at the very edge. */
+  .ve-static .download-row{align-items:center;justify-content:flex-start}
+  .ve-static .download-right{margin-left:auto;display:flex;gap:9px;flex-wrap:nowrap}
+  /* EDIT AUDIO: opens the second page — centred like GENERATE SRT,
+     faded until an audio file is chosen or recorded. */
+  .edit-audio-btn{align-self:center;width:min(300px,100%);min-height:50px;
+    padding:0 24px;font-size:13.5px;border-radius:12px}
+  .edit-audio-btn:disabled{opacity:.45;cursor:not-allowed}
+  /* One single section under the waveform, everything in one
+     neat bar: Play / Stop / Play Selection | Undo / Redo |
+     Loop + Zoom | presets | Select All. The elapsed / total
+     time display sits outside, above the waveform. */
+  .ve-static .wave-clock-row{display:flex;justify-content:flex-end;margin:2px 0 8px}
+  .ve-static .wave-clock{font-size:12px;padding:5px 11px;background:rgba(10,16,30,.82);
+    border-color:rgba(56,189,248,.35)}
+  /* Compact enough that Play … Zoom, the PRESET section and
+     Select All all fit in ONE line at desktop dashboard width
+     (1280 frame, ~994px tool area) with room to spare — even
+     when Save shows a step count like "Save (12)". The preset
+     dropdown is the one flexible piece: it shrinks first if a
+     slightly narrower window squeezes the row. Only on a truly
+     narrow screen does the row wrap instead of clipping. */
+  .ve-static .transport-row{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin-top:11px;
+    background:rgba(10,17,32,.55);border:1px solid var(--line);border-radius:13px;padding:5px;min-width:0}
+  .tr-group{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;flex:none}
+  .ve-static .transport-row .btn{min-height:34px;padding:0 6px;font-size:9.5px;letter-spacing:.04em;border-radius:9px;gap:4px;flex:none}
+  .ve-static .transport-row .btn svg{width:12px;height:12px}
+  .ve-static .transport-row .btn.icon{width:32px;padding:0}
+  .ve-static .transport-row .btn.icon svg{width:14px;height:14px}
+  .ve-static .transport-row .play-btn{width:34px;height:34px;padding:0}
+  .ve-static .transport-row .play-btn svg{width:15px;height:15px}
+  .ve-static .transport-row .select-all{margin-left:0}
+  .ve-static .transport-row .tb-sep{margin:3px 0;flex:none}
+  /* Presets: saved effect chains, left of Select All, same row.
+     The preset controls are their own section: a "PRESET" label
+     in front of them and a vertical line on both sides. */
+  .preset-wrap{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin-left:auto;justify-content:flex-end;min-width:0;flex:0 1 auto;align-self:stretch}
+  .preset-section{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;justify-content:flex-end;min-width:0;
+    align-self:stretch;padding:0 8px;
+    border-left:1px solid var(--line2);border-right:1px solid var(--line2)}
+  .preset-label{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent2);white-space:nowrap}
+  .preset-select{height:34px;width:92px;min-width:60px;flex:0 1 92px;background:var(--field);border:1px solid rgba(56,189,248,.45);
+    border-radius:9px;padding:0 5px;font-size:11px;font-weight:700;color:#d6ecff}
+  @media (max-width:910px){
+    .ve-static .transport-row{flex-wrap:wrap}
+    .preset-wrap{margin-left:0;flex-wrap:wrap;justify-content:flex-start}
+    .preset-section{flex-wrap:wrap;justify-content:flex-start;padding:4px 10px}
+  }
+  .preset-select:disabled{opacity:.45}
+  .preset-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;
+    background:rgba(4,8,18,.66);backdrop-filter:blur(6px)}
+  .preset-card{width:min(440px,100%);max-height:88dvh;overflow:auto;background:linear-gradient(170deg,var(--panel2),var(--panel));
+    border:1px solid var(--line2);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .preset-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+  .preset-card p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.55}
+  .preset-name{width:100%;height:44px;background:var(--field);border:1px solid var(--line2);
+    border-radius:11px;padding:0 13px;font-size:15px;color:var(--ink);margin-bottom:12px}
+  .preset-steps{margin:0 0 14px;padding:11px 13px 11px 32px;background:var(--field);
+    border:1px solid var(--line);border-radius:11px;color:#c7d2e6;font-size:13px;line-height:1.75}
+  .preset-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .preset-actions .btn{flex:1}
+  .preset-file-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .preset-file-row .btn{flex:1;min-height:38px;font-size:11px}
+  @media (max-width:640px){.preset-select{width:132px;flex-basis:132px}}
+  /* ---------- Accordion: all groups closed, one open at a time ---------- */
+  .ve-accordion{padding:2px 14px}
+  .ve-accordion .tb-group{display:block;padding:0}
+  .acc-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:none;border:0;border-radius:10px;padding:14px 4px;cursor:pointer;text-align:left;
+    font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent2)}
+  .acc-head:hover{color:#fff}
+  .acc-head .chev{width:18px;height:18px;flex:none;color:var(--muted);
+    transition:transform .2s ease}
+  .acc-head[aria-expanded="true"]{color:#fff}
+  .acc-head[aria-expanded="true"] .chev{transform:rotate(180deg);color:var(--accent2)}
+  .acc-body{padding:0 4px 16px}
+  .acc-body .tb-main{flex:none}
+  @media (max-width:640px){
+    .ve-static #wave{height:104px}
+    .ve-static .file-info{margin-left:0;text-align:left}
+    .ve-accordion{padding:2px 10px}
+    .acc-head{padding:13px 2px}
+    .acc-body{padding:0 2px 14px}
+  }
+  @media (prefers-reduced-motion:reduce){.acc-head .chev{transition:none}}
+  @media (max-width:640px){
+    .wrap{padding:10px 10px 18px}
+    #wave{height:150px}
+    .btn{padding:0 12px}
+    .clock{font-size:12.5px;padding:7px 11px}
+  }
+  @media (prefers-reduced-motion:reduce){.btn,.choose-card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <\!-- Second page (editor): hidden until EDIT AUDIO is pressed on
+       the first page. Static download / waveform / transport on
+       top, accordion editing options below it. -->
+  <div class="panel toolbar ve-static" id="veStatic" aria-label="Download, audio waveform and play controls" hidden>
+    <div class="tb-group">
+      <div class="tb-main">
+        <div class="btn-row download-row">
+          <button class="btn big" id="recordBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+            <span>Record New</span>
+          </button>
+          <button class="btn big" id="openNewBtn" type="button">Open Another File</button>
+          <span class="download-right">
+            <button class="btn big" id="downloadWavBtn" type="button" disabled>Download WAV</button>
+            <button class="btn primary big" id="downloadMp3Btn" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Download MP3
+            </button>
+          </span>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  <section id="editorPage" aria-label="Audio waveform">
+    <div class="wave-clock-row">
+      <span class="clock wave-clock" aria-label="Played time and total audio time"><b id="clockNow">0:00.0</b> / <span id="clockTotal">0:00.0</span></span>
+    </div>
+    <div class="wave-wrap">
+      <div class="wave-scroll" id="waveScroll">
+        <div class="wave-inner" id="waveInner">
+          <canvas id="wave" aria-label="Audio waveform. Drag to select a part, click to move the play position, or drag the playhead head at the top."></canvas>
+          <div class="playhead-handle" id="playheadHandle" role="slider" tabindex="0"
+               aria-label="Playhead. Drag left or right to move the play position."
+               aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00.0"
+               title="Drag to move the playhead">
+            <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M2.5 1.5h23v11L14 24.5 2.5 12.5z" fill="#2f7bff" stroke="#eaf3ff" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 5.5v6M14 5.5v6M18 5.5v6" stroke="#eaf3ff" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="transport-row" aria-label="Play, stop, undo, redo, loop, zoom, presets and select all">
+          <span class="tr-group" aria-label="Playback">
+          <button class="btn primary play-btn" id="playBtn" type="button" title="Play / Pause (Space)" aria-label="Play or pause" disabled>
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <button class="btn" id="stopBtn" type="button" title="Stop and go back" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+            Stop
+          </button>
+          <button class="btn" id="playSelBtn" type="button" title="Play only the selected part" disabled>Play Selection</button>
+          </span>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <span class="tr-group" aria-label="Undo and redo">
+          <button class="btn" id="undoBtn" type="button" title="Undo (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>
+            Undo
+          </button>
+          <button class="btn" id="redoBtn" type="button" title="Redo (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h3"/></svg>
+            Redo
+          </button>
+          </span>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <span class="tr-group" aria-label="Loop and zoom">
+          <button class="btn icon" id="loopBtn" type="button" aria-pressed="false" title="Loop — repeat playback" aria-label="Loop, repeat playback" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+          <button class="btn icon" id="zoomOutBtn" type="button" title="Zoom out the waveform" aria-label="Zoom out the waveform" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg>
+          </button>
+          <button class="btn" id="zoomFitBtn" type="button" title="Fit whole audio in the waveform" disabled>Fit</button>
+          <button class="btn icon" id="zoomInBtn" type="button" title="Zoom in the waveform" aria-label="Zoom in the waveform" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+          </button>
+          </span>
+          <span class="preset-wrap">
+          <span class="preset-section" aria-label="Effect presets">
+            <span class="preset-label" aria-hidden="true">Preset</span>
+            <select class="preset-select" id="presetSelect" aria-label="Saved presets" title="Saved presets"></select>
+            <button class="btn" id="presetApplyBtn" type="button" title="Apply the selected preset to this audio" disabled>Apply</button>
+            <button class="btn" id="presetSaveBtn" type="button" title="Save the effects used on this audio as a preset" disabled>Save</button>
+            <button class="btn danger icon" id="presetDeleteBtn" type="button" title="Delete the selected preset" aria-label="Delete selected preset" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+            </button>
+          </span>
+          <button class="btn select-all" id="selectAllBtn" type="button" title="Select the complete audio" disabled>Select All</button>
+          </span>
+      </div>
+    </section>
+  </div>
+
+  <\!-- First page: only drag-drop / select audio (or record).
+       EDIT AUDIO stays faded until audio is chosen, then pressing
+       it opens the editor on the second page. -->
+  <section class="setup" id="setupPage" aria-label="Open audio">
+    <button class="choose-card" id="chooseCard" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></svg>
+      <span class="choose-label">Choose Audio File</span>
+      <span class="choose-file" id="chooseFileName">Click here, or drag &amp; drop your audio file (MP3, WAV, M4A, OGG…)</span>
+    </button>
+    <div class="or">or</div>
+    <button class="btn big" id="recordBtnFirst" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+      <span>Record from Microphone</span>
+    </button>
+    <button class="btn primary big edit-audio-btn" id="editAudioBtn" type="button" disabled>Edit Audio</button>
+    <p class="status" id="setupStatus" role="status" aria-live="polite" style="text-align:center"></p>
+  </section>
+
+  <div class="panel toolbar ve-accordion" id="veAccordion" aria-label="Editing options" hidden>
+    <div class="tb-group acc-item">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-body-edit">
+        <span>Edit</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="acc-body" id="acc-body-edit" hidden>
+      <div class="tb-main">
+        <div class="btn-row">
+          <button class="btn danger" id="deleteBtn" type="button" disabled>Delete Selected</button>
+          <button class="btn" id="trimBtn" type="button" title="Keep only the selected part" disabled>Trim to Selection</button>
+          <button class="btn" id="silenceSelBtn" type="button" title="Make the selected part silent" disabled>Silence Selected</button>
+          <button class="btn" id="copyBtn" type="button" disabled>Copy</button>
+          <button class="btn" id="pasteBtn" type="button" disabled>Paste at Cursor</button>
+          <button class="btn" id="clearSelBtn" type="button" disabled>Clear Selection</button>
+          <span class="inline-controls">
+            <label for="repeatCount">Repeat selection</label>
+            <input class="num-input" type="number" id="repeatCount" min="2" max="20" step="1" value="3" aria-label="Repeat selection how many times in total" disabled>
+            <button class="btn" id="repeatBtn" type="button" title="Repeat the selected part this many times in total" disabled>Repeat</button>
+          </span>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="tb-group acc-item">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-body-clean">
+        <span>Clean &amp; Fix</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="acc-body" id="acc-body-clean" hidden>
+      <div class="tb-main">
+        <div class="btn-row">
+          <button class="btn" id="normalizeBtn" type="button" title="Make the loudest part full volume" disabled>Normalize</button>
+          <button class="btn" id="noiseBtn" type="button" title="Light cleanup of background hiss and hum" disabled>Reduce Noise</button>
+          <button class="btn" id="removeSilenceBtn" type="button" title="Shorten long silent gaps" disabled>Remove Silence</button>
+          <button class="btn" id="fadeInBtn" type="button" title="Fade in the selection, or the first 3 seconds" disabled>Fade In</button>
+          <button class="btn" id="fadeOutBtn" type="button" title="Fade out the selection, or the last 3 seconds" disabled>Fade Out</button>
+          <button class="btn" id="clickBtn" type="button" title="Remove mouth clicks and pops" disabled>Remove Clicks / Pops</button>
+          <button class="btn" id="breathBtn" type="button" title="Make breath sounds between sentences quieter" disabled>Reduce Breaths</button>
+          <button class="btn" id="monoBtn" type="button" title="Convert between stereo and mono" disabled>Stereo to Mono</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="tb-group acc-item">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-body-effects">
+        <span>Effects</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="acc-body" id="acc-body-effects" hidden>
+      <div class="tb-main">
+        <div class="sliders">
+          <div class="slider-box">
+            <div class="slider-head"><label for="volumeSlider">Volume</label><output id="volumeOut">0 dB</output></div>
+            <input type="range" id="volumeSlider" min="-24" max="24" step="0.5" value="0" disabled>
+            <button class="btn" id="volumeApplyBtn" type="button" disabled>Apply Volume</button>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="speedSlider">Speed</label><output id="speedOut">1.00×</output></div>
+            <input type="range" id="speedSlider" min="0.5" max="2" step="0.05" value="1" disabled>
+            <button class="btn" id="speedApplyBtn" type="button" title="Speed keeps the voice pitch the same" disabled>Apply Speed</button>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="pitchSlider">Pitch</label><output id="pitchOut">0 semitones</output></div>
+            <input type="range" id="pitchSlider" min="-6" max="6" step="1" value="0" disabled>
+            <button class="btn" id="pitchApplyBtn" type="button" title="Make the voice deeper or thinner" disabled>Apply Pitch</button>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="compSlider">Compressor</label><output id="compOut">50%</output></div>
+            <input type="range" id="compSlider" min="0" max="100" step="5" value="50" disabled>
+            <button class="btn" id="compApplyBtn" type="button" title="Make loud and quiet parts more even" disabled>Apply Compressor</button>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="reverbSlider">Reverb (Room)</label><output id="reverbOut">20%</output></div>
+            <input type="range" id="reverbSlider" min="0" max="100" step="5" value="20" disabled>
+            <div class="slider-head"><label for="echoSlider">Echo</label><output id="echoOut">0%</output></div>
+            <input type="range" id="echoSlider" min="0" max="100" step="5" value="0" disabled>
+            <button class="btn" id="reverbApplyBtn" type="button" title="Apply reverb and echo — a little goes a long way, 15-30% reverb is usually enough" disabled>Apply Reverb / Echo</button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="tb-group acc-item">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-body-equalizer">
+        <span>Equalizer</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="acc-body" id="acc-body-equalizer" hidden>
+      <div class="tb-main">
+        <div class="sliders">
+          <div class="slider-box">
+            <div class="slider-head"><label for="eqBass">Bass Boost / Cut</label><output id="eqBassOut">0 dB</output></div>
+            <input type="range" id="eqBass" min="-15" max="15" step="1" value="0" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="eqLowMid">Low-Mid</label><output id="eqLowMidOut">0 dB</output></div>
+            <input type="range" id="eqLowMid" min="-15" max="15" step="1" value="0" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="eqMid">Mid (Voice)</label><output id="eqMidOut">0 dB</output></div>
+            <input type="range" id="eqMid" min="-15" max="15" step="1" value="0" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="eqHighMid">High-Mid</label><output id="eqHighMidOut">0 dB</output></div>
+            <input type="range" id="eqHighMid" min="-15" max="15" step="1" value="0" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="eqTreble">Treble</label><output id="eqTrebleOut">0 dB</output></div>
+            <input type="range" id="eqTreble" min="-15" max="15" step="1" value="0" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label>EQ Buttons</label></div>
+            <button class="btn" id="eqApplyBtn" type="button" title="Apply the equalizer settings" disabled>Apply EQ</button>
+            <button class="btn" id="eqResetBtn" type="button" disabled>Reset EQ</button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="tb-group acc-item">
+      <button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-body-music">
+        <span>Music</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="acc-body" id="acc-body-music" hidden>
+      <div class="tb-main">
+        <div class="btn-row">
+          <button class="btn" id="musicAddBtn" type="button" disabled>Add Background Music</button>
+          <button class="btn danger" id="musicRemoveBtn" type="button" hidden disabled>Remove Music</button>
+          <button class="btn on" id="musicRepeatBtn" type="button" aria-pressed="true" title="Repeat the music until the voice ends" disabled>Repeat Music</button>
+          <button class="btn on" id="duckBtn" type="button" aria-pressed="true" title="Automatically lower the music while the voice is speaking" disabled>Auto Ducking</button>
+          <button class="btn primary" id="musicMixBtn" type="button" title="Bake the music into the waveform (Undo brings it back)" disabled>Mix Music Into Audio</button>
+        </div>
+        <div class="sliders">
+          <div class="slider-box">
+            <div class="slider-head"><label for="musicVolSlider">Music Volume</label><output id="musicVolOut">-18 dB</output></div>
+            <input type="range" id="musicVolSlider" min="-40" max="0" step="1" value="-18" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="duckSlider">Ducking Amount</label><output id="duckOut">70%</output></div>
+            <input type="range" id="duckSlider" min="0" max="100" step="5" value="70" disabled>
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><label for="musicOffset">Music Starts At (seconds)</label></div>
+            <input class="num-input" type="number" id="musicOffset" min="0" max="3600" step="0.5" value="0" style="width:110px;text-align:left" disabled>
+          </div>
+        </div>
+        <p class="music-info" id="musicInfo">No music added yet. Add a music file and it will play under your voice — downloads include the music too.</p>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preset-modal" id="presetModal" hidden role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+    <div class="preset-card">
+      <h2 id="presetModalTitle">Save Preset</h2>
+      <p id="presetModalNote">These effects, in this order, will be saved on this device. On a new audio, choose the preset and press Apply Preset.</p>
+      <ol class="preset-steps" id="presetStepsList"></ol>
+      <label class="group-label" for="presetNameInput">Preset name</label>
+      <input class="preset-name" id="presetNameInput" type="text" maxlength="60" placeholder="e.g. My Story Voice">
+      <div class="preset-actions">
+        <button class="btn primary" id="presetConfirmSaveBtn" type="button">Save Preset</button>
+        <button class="btn" id="presetCancelBtn" type="button">Cancel</button>
+      </div>
+      <div class="preset-file-row">
+        <button class="btn" id="presetExportBtn" type="button">Export Preset File</button>
+        <button class="btn" id="presetImportBtn" type="button">Import Preset File</button>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.flac,.aac,.webm">
+  <input type="file" id="musicInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.flac,.aac,.webm">
+  <input type="file" id="presetImportInput" accept=".json,application/json">
+</div>
+
+<\script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"><\/script>
+<\script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Accordion option groups: all closed by default. Clicking a
+     group opens it and closes the others; clicking the open group
+     closes it too, so every group can be closed. */
+  document.querySelectorAll(".acc-head").forEach(function (head) {
+    head.addEventListener("click", function () {
+      var willOpen = head.getAttribute("aria-expanded") !== "true";
+      document.querySelectorAll(".acc-head").forEach(function (h) {
+        var open = willOpen && h === head;
+        h.setAttribute("aria-expanded", open ? "true" : "false");
+        var body = $(h.getAttribute("aria-controls"));
+        if (body) body.hidden = !open;
+      });
+    });
+  });
+
+  /* ================= State ================= */
+  var chans = null;          /* array of Float32Array (1 or 2 channels) */
+  var sampleRate = 44100;
+  var fileName = "voice";
+  var sel = null;            /* {start, end} in seconds, or null */
+  var cursor = 0;            /* seconds */
+  var clipboard = null;      /* array of Float32Array */
+  var undoStack = [], redoStack = [];
+  var zoom = 1;              /* 1 = fit */
+  var pendingAudio = null;   /* decoded audio chosen on the first page, waiting for EDIT AUDIO */
+  var editorOpen = false;    /* false = first page, true = editor (second page) */
+  var peaks = null, peakBucket = 256;
+
+  var recipe = [];           /* ordered effect steps applied to this audio (for presets) */
+  var excludedEdits = 0;     /* cut/selection edits a preset cannot repeat on new audio */
+  var music = null;          /* {chans, name} background music track */
+  var musicRepeat = true, duckOn = true;
+  var actx = null, source = null, musicSource = null, playStartedAt = 0, playFrom = 0, playUntil = null;
+  var playing = false, rafId = null, loopOn = false;
+
+  function duration() { return chans ? chans[0].length / sampleRate : 0; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmt(t) {
+    t = Math.max(0, t);
+    var m = Math.floor(t / 60), s = t - m * 60;
+    return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
+  }
+  function setStatus(msg, kind) {
+    var el = editorOpen ? $("status") : $("setupStatus");
+    el.textContent = msg || "";
+    el.className = "status" + (kind ? " " + kind : "");
+    if (el.id === "setupStatus") el.style.textAlign = "center";
+  }
+
+  /* ================= History ================= */
+  function snapshot() {
+    return { chans: chans.map(function (c) { return c.slice(); }),
+             sel: sel ? { start: sel.start, end: sel.end } : null, cursor: cursor,
+             recipe: recipe.map(function (st) { return Object.assign({}, st); }),
+             excludedEdits: excludedEdits };
+  }
+  function pushHistory() {
+    undoStack.push(snapshot());
+    if (undoStack.length > 25) undoStack.shift();
+    redoStack = [];
+    refreshButtons();
+  }
+  function restore(snap) {
+    stopPlayback();
+    chans = snap.chans; sel = snap.sel; cursor = clamp(snap.cursor, 0, duration());
+    recipe = snap.recipe || []; excludedEdits = snap.excludedEdits || 0;
+    afterChange(false);
+  }
+  $("undoBtn").addEventListener("click", function () {
+    if (!undoStack.length) return;
+    redoStack.push(snapshot());
+    restore(undoStack.pop());
+    setStatus("Undone.", "ok");
+  });
+  $("redoBtn").addEventListener("click", function () {
+    if (!redoStack.length) return;
+    undoStack.push(snapshot());
+    restore(redoStack.pop());
+    setStatus("Redone.", "ok");
+  });
+
+  /* ================= Loading ================= */
+  function ensureCtx() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  /* Two pages, like the other tools. First page: choose / drop /
+     record audio only — it is decoded and held as pendingAudio,
+     and EDIT AUDIO stays faded until then. Pressing EDIT AUDIO
+     opens the second page (the full editor). Once the editor is
+     open, Open Another File / Record New / dropping a file loads
+     straight into the editor. Pressing Voice Editor in the left
+     menu reloads the tool, back on this first page. */
+  function prepareAudio(audio, name) {
+    var preparedChans = [];
+    var n = Math.min(2, audio.numberOfChannels);
+    for (var i = 0; i < n; i++) preparedChans.push(audio.getChannelData(i).slice());
+    var display = name === "recording" ? "Recorded audio" : (name || "Audio file");
+    return {
+      chans: preparedChans,
+      sampleRate: audio.sampleRate,
+      fileName: (name || "voice").replace(/\.[^.]+$/, "") || "voice",
+      displayName: display + " \u00b7 " + fmt(audio.duration)
+    };
+  }
+  function applyAudio(prepared) {
+    stopPlayback();
+    sampleRate = prepared.sampleRate;
+    chans = prepared.chans;
+    fileName = prepared.fileName;
+    sel = null; cursor = 0; clipboard = null; music = null;
+    recipe = []; excludedEdits = 0;
+    undoStack = []; redoStack = []; zoom = 1;
+    refreshMusicUI();
+    editorOpen = true;
+    $("setupPage").hidden = true;
+    $("veStatic").hidden = false;
+    $("veAccordion").hidden = false;
+    afterChange(true);
+    setStatus("");
+  }
+  function stageAudio(prepared) {
+    pendingAudio = prepared;
+    $("chooseCard").classList.add("ready");
+    $("chooseFileName").textContent = prepared.displayName;
+    $("editAudioBtn").disabled = false;
+    setStatus("Audio ready \u2014 press EDIT AUDIO.", "ok");
+  }
+  function clearStagedAudio() {
+    pendingAudio = null;
+    $("chooseCard").classList.remove("ready");
+    $("chooseFileName").textContent = "Click here, or drag & drop your audio file (MP3, WAV, M4A, OGG\u2026)";
+    $("editAudioBtn").disabled = true;
+  }
+  function loadArrayBuffer(buf, name) {
+    ensureCtx();
+    setStatus("Opening audio\u2026");
+    actx.decodeAudioData(buf.slice(0)).then(function (audio) {
+      var prepared = prepareAudio(audio, name);
+      if (editorOpen) applyAudio(prepared);
+      else stageAudio(prepared);
+    }).catch(function () {
+      if (!editorOpen) clearStagedAudio();
+      setStatus("That file could not be opened as audio. Try an MP3, WAV, M4A or OGG file.", "err");
+    });
+  }
+  $("editAudioBtn").addEventListener("click", function () {
+    if (!pendingAudio) return;
+    var prepared = pendingAudio;
+    pendingAudio = null;
+    applyAudio(prepared);
+    window.scrollTo(0, 0);
+  });
+  function loadFile(file) {
+    if (!file) return;
+    file.arrayBuffer().then(function (buf) { loadArrayBuffer(buf, file.name); })
+      .catch(function () { setStatus("That file could not be read.", "err"); });
+  }
+  $("chooseCard").addEventListener("click", function () { $("fileInput").click(); });
+  $("openNewBtn").addEventListener("click", function () { $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function () {
+    if (this.files[0]) loadFile(this.files[0]);
+    this.value = "";
+  });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      e.preventDefault();
+      $("chooseCard").classList.add("over");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      e.preventDefault();
+      $("chooseCard").classList.remove("over");
+    });
+  });
+  document.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+
+  /* ================= Recording ================= */
+  var recorder = null, recordChunks = [], recordStream = null;
+  function setRecordButtons(recording, seconds) {
+    [$("recordBtnFirst"), $("recordBtn")].forEach(function (b) {
+      b.classList.toggle("recording", recording);
+      var label = b.querySelector("span");
+      if (label) label.textContent = recording
+        ? "Stop Recording (" + fmt(seconds || 0) + ")"
+        : (b.id === "recordBtn" ? "Record New" : "Record from Microphone");
+    });
+  }
+  var recordTimer = null, recordStarted = 0;
+  function toggleRecord() {
+    if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      setStatus("Recording is not available here. Open the dashboard from its https website address in Chrome, and allow the microphone.", "err");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function (stream) {
+        recordStream = stream;
+        recordChunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = function (e) { if (e.data.size) recordChunks.push(e.data); };
+        recorder.onstop = function () {
+          clearInterval(recordTimer);
+          setRecordButtons(false);
+          if (recordStream) recordStream.getTracks().forEach(function (t) { t.stop(); });
+          var blob = new Blob(recordChunks, { type: recorder.mimeType || "audio/webm" });
+          blob.arrayBuffer().then(function (buf) { loadArrayBuffer(buf, "recording"); });
+        };
+        recorder.start();
+        recordStarted = Date.now();
+        setRecordButtons(true, 0);
+        setStatus("Recording… press Stop Recording when you finish.");
+        recordTimer = setInterval(function () {
+          setRecordButtons(true, (Date.now() - recordStarted) / 1000);
+        }, 250);
+      })
+      .catch(function () {
+        setStatus("Microphone was blocked. Allow microphone permission for this site, then try again. Recording only works on the https website, not in a downloaded file.", "err");
+      });
+  }
+  $("recordBtnFirst").addEventListener("click", toggleRecord);
+  $("recordBtn").addEventListener("click", toggleRecord);
+
+  /* ================= Waveform ================= */
+  function buildPeaks() {
+    var len = chans[0].length;
+    var count = Math.max(1, Math.ceil(len / peakBucket));
+    peaks = new Float32Array(count);
+    for (var i = 0; i < count; i++) {
+      var start = i * peakBucket, end = Math.min(len, start + peakBucket), max = 0;
+      for (var c = 0; c < chans.length; c++) {
+        var d = chans[c];
+        for (var j = start; j < end; j++) {
+          var a = d[j] < 0 ? -d[j] : d[j];
+          if (a > max) max = a;
+        }
+      }
+      peaks[i] = max;
+    }
+  }
+  function waveWidth() {
+    var box = $("waveScroll").clientWidth || 800;
+    return Math.max(box, Math.round(box * zoom));
+  }
+  function drawWave() {
+    if (!chans) return;
+    var canvas = $("wave"), dpr = window.devicePixelRatio || 1;
+    var w = waveWidth(), h = canvas.clientHeight || 190;
+    canvas.style.width = w + "px";
+    $("waveInner").style.width = w + "px";
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var g = canvas.getContext("2d");
+    g.scale(dpr, dpr);
+    g.clearRect(0, 0, w, h);
+    var dur = duration(), mid = h / 2;
+    /* selection background */
+    if (sel) {
+      g.fillStyle = "rgba(47,123,255,.20)";
+      g.fillRect(sel.start / dur * w, 0, (sel.end - sel.start) / dur * w, h);
+    }
+    /* ruler ticks each ~10% or nice step */
+    g.fillStyle = "rgba(154,168,194,.55)";
+    g.font = "10px system-ui,sans-serif";
+    var step = dur <= 12 ? 1 : dur <= 60 ? 5 : dur <= 300 ? 30 : 60;
+    for (var t = 0; t <= dur; t += step) {
+      var x = t / dur * w;
+      g.fillRect(x, 0, 1, 7);
+      g.fillText(fmt(t), x + 3, 16);
+    }
+    /* bars */
+    var samplesPerPx = chans[0].length / w;
+    for (var px = 0; px < w; px++) {
+      var s0 = Math.floor(px * samplesPerPx / peakBucket);
+      var s1 = Math.max(s0 + 1, Math.ceil((px + 1) * samplesPerPx / peakBucket));
+      var max = 0;
+      for (var i = s0; i < s1 && i < peaks.length; i++) if (peaks[i] > max) max = peaks[i];
+      var bh = Math.max(1, max * (h - 34));
+      var time = px / w * dur;
+      var inSel = sel && time >= sel.start && time <= sel.end;
+      g.fillStyle = inSel ? "#38bdf8" : "rgba(120,165,235,.75)";
+      g.fillRect(px, mid - bh / 2, 1, bh);
+    }
+    /* centre line */
+    g.fillStyle = "rgba(154,168,194,.25)";
+    g.fillRect(0, mid, w, 1);
+    /* selection edges */
+    if (sel) {
+      g.fillStyle = "#38bdf8";
+      g.fillRect(sel.start / dur * w - 1, 0, 2, h);
+      g.fillRect(sel.end / dur * w - 1, 0, 2, h);
+    }
+    /* cursor / playhead: line on the canvas, big draggable head
+       as a DOM handle above it. The head is clamped inside the
+       waveform at the very start/end so it stays fully visible
+       and grabbable; the line itself stays exact. */
+    var pos = playing ? currentPos() : cursor;
+    g.fillStyle = "#f3f6fc";
+    g.fillRect(pos / dur * w - 1, 0, 2, h);
+    var handle = $("playheadHandle");
+    handle.style.left = clamp(pos / dur * w, 19, Math.max(19, w - 19)) + "px";
+    handle.setAttribute("aria-valuemax", dur.toFixed(1));
+    handle.setAttribute("aria-valuenow", pos.toFixed(1));
+    handle.setAttribute("aria-valuetext", fmt(pos) + " of " + fmt(dur));
+    $("clockNow").textContent = fmt(pos);
+    $("clockTotal").textContent = fmt(dur);
+  }
+  function refreshSelInfo() { /* selection info line removed — no small helper texts */ }
+  function refreshButtons() {
+    var hasSel = !!sel;
+    ["deleteBtn", "trimBtn", "silenceSelBtn", "copyBtn", "clearSelBtn", "playSelBtn", "repeatBtn"].forEach(function (id) {
+      $(id).disabled = !hasSel;
+    });
+    $("pasteBtn").disabled = !clipboard;
+    if (chans) $("monoBtn").textContent = chans.length === 2 ? "Stereo to Mono" : "Mono to Stereo";
+    $("undoBtn").disabled = !undoStack.length;
+    $("redoBtn").disabled = !redoStack.length;
+    updatePresetUI();
+    refreshSelInfo();
+  }
+  function enableToolbar() {
+    document.querySelectorAll(".toolbar button, .toolbar input").forEach(function (el) {
+      el.disabled = false;
+    });
+    refreshMusicUI();
+  }
+  function afterChange(resetScroll) {
+    enableToolbar();
+    buildPeaks();
+    if (resetScroll) $("waveScroll").scrollLeft = 0;
+    drawWave();
+    refreshButtons();
+  }
+  window.addEventListener("resize", function () { if (chans) drawWave(); });
+
+  /* selection by dragging */
+  var dragStart = null, dragging = false;
+  function waveTime(e) {
+    var rect = $("wave").getBoundingClientRect();
+    var x = (e.clientX - rect.left) / rect.width;
+    return clamp(x * duration(), 0, duration());
+  }
+  $("wave").addEventListener("pointerdown", function (e) {
+    if (!chans) return;
+    this.setPointerCapture(e.pointerId);
+    dragStart = waveTime(e);
+    dragging = true;
+  });
+  $("wave").addEventListener("pointermove", function (e) {
+    if (!dragging || dragStart === null) return;
+    var t = waveTime(e);
+    if (Math.abs(t - dragStart) > 0.03) {
+      sel = { start: Math.min(dragStart, t), end: Math.max(dragStart, t) };
+      cursor = sel.start;
+      drawWave(); refreshButtons();
+    }
+  });
+  $("wave").addEventListener("pointerup", function (e) {
+    if (!dragging) return;
+    dragging = false;
+    var t = waveTime(e);
+    if (Math.abs(t - dragStart) <= 0.03) {
+      /* plain click: move cursor, clear selection, seek if playing */
+      sel = null;
+      cursor = t;
+      if (playing) startPlayback(cursor, playUntil);
+      drawWave(); refreshButtons();
+    } else {
+      cursor = sel.start;
+      drawWave(); refreshButtons();
+    }
+    dragStart = null;
+  });
+  /* Dragging the playhead head (Premiere Pro style): grab the big
+     head at the top and pull it anywhere left-right. The handle is
+     a separate element above the canvas, so this never starts a
+     selection drag and the selection is left untouched. Works
+     paused and playing: while scrubbing, playback pauses and the
+     playhead + clock follow the mouse/touch; on release, playback
+     resumes from the new position if it was playing. */
+  var scrubbing = false, scrubWasPlaying = false, scrubUntil = null, scrubOffset = 0;
+  function scrubTo(e) {
+    cursor = clamp(waveTime(e) + scrubOffset, 0, duration());
+    drawWave();
+  }
+  function endScrub() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    if (scrubWasPlaying && cursor < duration() - 0.05) {
+      startPlayback(cursor, (scrubUntil !== null && cursor < scrubUntil) ? scrubUntil : null);
+    }
+    scrubWasPlaying = false; scrubUntil = null;
+    refreshButtons();
+  }
+  $("playheadHandle").addEventListener("pointerdown", function (e) {
+    if (!chans) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.setPointerCapture(e.pointerId);
+    scrubbing = true;
+    scrubWasPlaying = playing;
+    scrubUntil = playUntil;
+    scrubOffset = (playing ? currentPos() : cursor) - waveTime(e);
+    if (playing) stopPlayback();
+    scrubTo(e);
+  });
+  $("playheadHandle").addEventListener("pointermove", function (e) {
+    if (scrubbing) scrubTo(e);
+  });
+  $("playheadHandle").addEventListener("pointerup", endScrub);
+  $("playheadHandle").addEventListener("pointercancel", endScrub);
+  $("playheadHandle").addEventListener("keydown", function (e) {
+    if (!chans) return;
+    var step = e.shiftKey ? 5 : 1, t = null;
+    if (e.key === "ArrowLeft") t = (playing ? currentPos() : cursor) - step;
+    else if (e.key === "ArrowRight") t = (playing ? currentPos() : cursor) + step;
+    else if (e.key === "Home") t = 0;
+    else if (e.key === "End") t = duration();
+    if (t === null) return;
+    e.preventDefault();
+    cursor = clamp(t, 0, duration());
+    if (playing) startPlayback(cursor, (playUntil !== null && cursor < playUntil) ? playUntil : null);
+    drawWave(); refreshButtons();
+  });
+  $("zoomInBtn").addEventListener("click", function () { zoom = clamp(zoom * 1.8, 1, 60); drawWave(); });
+  $("zoomOutBtn").addEventListener("click", function () { zoom = clamp(zoom / 1.8, 1, 60); drawWave(); });
+  $("zoomFitBtn").addEventListener("click", function () { zoom = 1; $("waveScroll").scrollLeft = 0; drawWave(); });
+
+  /* ================= Playback ================= */
+  function makeBuffer() {
+    var buf = actx.createBuffer(chans.length, chans[0].length, sampleRate);
+    for (var i = 0; i < chans.length; i++) buf.copyToChannel(chans[i], i);
+    return buf;
+  }
+  function currentPos() {
+    if (!playing) return cursor;
+    return clamp(playFrom + (actx.currentTime - playStartedAt), 0, duration());
+  }
+  function tick() {
+    if (!playing) return;
+    var pos = currentPos();
+    if (playUntil !== null && pos >= playUntil) {
+      if (loopOn) { startPlayback(sel ? sel.start : 0, playUntil); return; }
+      stopPlayback();
+      cursor = playUntil;
+      drawWave(); refreshButtons();
+      return;
+    }
+    if (pos >= duration() - 0.02) {
+      if (loopOn) { startPlayback(sel ? sel.start : 0, playUntil); return; }
+      stopPlayback();
+      cursor = 0;
+      drawWave(); refreshButtons();
+      return;
+    }
+    drawWave();
+    /* keep playhead in view when zoomed */
+    var sc = $("waveScroll"), w = waveWidth();
+    var x = pos / duration() * w;
+    if (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 30) {
+      sc.scrollLeft = Math.max(0, x - 60);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+  function startPlayback(from, until) {
+    ensureCtx();
+    stopSourceOnly();
+    source = actx.createBufferSource();
+    source.buffer = makeBuffer();
+    source.connect(actx.destination);
+    playFrom = clamp(from, 0, Math.max(0, duration() - 0.05));
+    playUntil = (until !== undefined && until !== null) ? until : null;
+    playStartedAt = actx.currentTime;
+    playing = true;
+    source.start(0, playFrom);
+    startMusicPlayback(playFrom, playUntil !== null ? playUntil : duration());
+    setPlayIcon();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+  function stopSourceOnly() {
+    if (source) {
+      try { source.onended = null; source.stop(); } catch (e) {}
+      try { source.disconnect(); } catch (e) {}
+      source = null;
+    }
+    if (musicSource) {
+      try { musicSource.stop(); } catch (e) {}
+      try { musicSource.disconnect(); } catch (e) {}
+      musicSource = null;
+    }
+  }
+  function musicSettings() {
+    return {
+      gainDb: parseFloat($("musicVolSlider").value),
+      offsetSec: Math.max(0, parseFloat($("musicOffset").value) || 0),
+      repeat: musicRepeat,
+      duckAmt: duckOn ? parseFloat($("duckSlider").value) / 100 : 0,
+      sr: sampleRate
+    };
+  }
+  function startMusicPlayback(from, until) {
+    if (!music) return;
+    var set = musicSettings();
+    var musicDur = music.chans[0].length / sampleRate;
+    var rel = from - set.offsetSec;
+    var delay = 0, pos = 0;
+    if (rel < 0) { delay = -rel; }
+    else if (set.repeat) { pos = rel % musicDur; }
+    else if (rel < musicDur) { pos = rel; }
+    else return;
+    var buf = actx.createBuffer(music.chans.length, music.chans[0].length, sampleRate);
+    for (var i = 0; i < music.chans.length; i++) buf.copyToChannel(music.chans[i], i);
+    musicSource = actx.createBufferSource();
+    musicSource.buffer = buf;
+    musicSource.loop = set.repeat;
+    var gainNode = actx.createGain();
+    var baseGain = Math.pow(10, set.gainDb / 20);
+    if (set.duckAmt > 0) {
+      var duck = duckGainCurve(chans, sampleRate, set.duckAmt);
+      var hopSec = duck.hop / sampleRate;
+      var n = Math.max(2, Math.ceil((until - from) / hopSec));
+      var curve = new Float32Array(n);
+      for (var k = 0; k < n; k++) {
+        var idx = Math.min(duck.curve.length - 1, Math.floor((from + k * hopSec) / hopSec));
+        curve[k] = baseGain * duck.curve[idx];
+      }
+      try { gainNode.gain.setValueCurveAtTime(curve, actx.currentTime, until - from); }
+      catch (e) { gainNode.gain.value = baseGain; }
+    } else {
+      gainNode.gain.value = baseGain;
+    }
+    musicSource.connect(gainNode);
+    gainNode.connect(actx.destination);
+    musicSource.start(actx.currentTime + delay, pos);
+  }
+  function stopPlayback() {
+    if (playing) cursor = currentPos();
+    playing = false;
+    stopSourceOnly();
+    cancelAnimationFrame(rafId);
+    setPlayIcon();
+  }
+  function setPlayIcon() {
+    $("playIcon").innerHTML = playing
+      ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+      : '<path d="M8 5.5v13l11-6.5z"/>';
+  }
+  $("playBtn").addEventListener("click", function () {
+    if (!chans) return;
+    if (playing) { stopPlayback(); drawWave(); refreshButtons(); }
+    else startPlayback(cursor >= duration() - 0.05 ? 0 : cursor, null);
+  });
+  $("stopBtn").addEventListener("click", function () {
+    stopPlayback();
+    cursor = sel ? sel.start : 0;
+    drawWave(); refreshButtons();
+  });
+  $("playSelBtn").addEventListener("click", function () {
+    if (sel) startPlayback(sel.start, sel.end);
+  });
+  $("loopBtn").addEventListener("click", function () {
+    loopOn = !loopOn;
+    this.classList.toggle("on", loopOn);
+    this.setAttribute("aria-pressed", loopOn ? "true" : "false");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!chans || !editorOpen) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (e.code === "Space" && tag !== "INPUT" && tag !== "BUTTON") {
+      e.preventDefault();
+      $("playBtn").click();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+      e.preventDefault(); $("undoBtn").click();
+    } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))) {
+      e.preventDefault(); $("redoBtn").click();
+    } else if ((e.key === "Delete" || e.key === "Backspace") && sel && tag !== "INPUT") {
+      e.preventDefault(); $("deleteBtn").click();
+    }
+  });
+
+  /* ================= Edit helpers ================= */
+  function selSamples() {
+    if (!sel) return null;
+    return { a: Math.floor(sel.start * sampleRate), b: Math.ceil(sel.end * sampleRate) };
+  }
+  function rangeOrAll() {
+    var s = selSamples();
+    return s || { a: 0, b: chans[0].length };
+  }
+  function applyEdit(newChans, msg, newSel, newCursor) {
+    pushHistory();
+    stopPlayback();
+    chans = newChans;
+    sel = newSel || null;
+    cursor = clamp(newCursor !== undefined ? newCursor : cursor, 0, duration());
+    afterChange(false);
+    if (msg) setStatus(msg, "ok");
+  }
+  function recordStep(step) {
+    recipe.push(step);
+    updatePresetUI();
+  }
+  function joinParts(parts) {
+    /* parts: array of [start, end) sample ranges taken from current chans,
+       or {data: chansArray} blocks to insert */
+    return chans.map(function (_, c) {
+      var total = 0;
+      parts.forEach(function (p) {
+        total += p.data ? p.data[c < p.data.length ? c : 0].length : (p[1] - p[0]);
+      });
+      var out = new Float32Array(total), off = 0;
+      parts.forEach(function (p) {
+        var src = p.data ? p.data[c < p.data.length ? c : 0] : chans[c].subarray(p[0], p[1]);
+        out.set(src, off);
+        off += src.length;
+      });
+      return out;
+    });
+  }
+
+  $("deleteBtn").addEventListener("click", function () {
+    var s = selSamples(); if (!s) return;
+    var len = chans[0].length;
+    if (s.b - s.a >= len - 10) { setStatus("That would delete the whole audio. Select a smaller part.", "err"); return; }
+    applyEdit(joinParts([[0, s.a], [s.b, len]]),
+      "Deleted " + (sel.end - sel.start).toFixed(1) + " seconds.", null, sel.start);
+    excludedEdits++; updatePresetUI();
+  });
+  $("trimBtn").addEventListener("click", function () {
+    var s = selSamples(); if (!s) return;
+    applyEdit(joinParts([[s.a, s.b]]), "Kept only the selected part.", null, 0);
+    excludedEdits++; updatePresetUI();
+  });
+  $("silenceSelBtn").addEventListener("click", function () {
+    var s = selSamples(); if (!s) return;
+    var out = chans.map(function (c) {
+      var d = c.slice();
+      d.fill(0, s.a, s.b);
+      return d;
+    });
+    applyEdit(out, "Selected part silenced.", sel, cursor);
+    excludedEdits++; updatePresetUI();
+  });
+  $("copyBtn").addEventListener("click", function () {
+    var s = selSamples(); if (!s) return;
+    clipboard = chans.map(function (c) { return c.slice(s.a, s.b); });
+    refreshButtons();
+    setStatus("Copied " + (sel.end - sel.start).toFixed(1) + " seconds. Move the cursor and press Paste at Cursor.", "ok");
+  });
+  $("pasteBtn").addEventListener("click", function () {
+    if (!clipboard) return;
+    var at = Math.floor(cursor * sampleRate), len = chans[0].length;
+    applyEdit(joinParts([[0, at], { data: clipboard }, [at, len]]),
+      "Pasted at " + fmt(cursor) + ".", null, cursor + clipboard[0].length / sampleRate);
+    excludedEdits++; updatePresetUI();
+  });
+  $("selectAllBtn").addEventListener("click", function () {
+    sel = { start: 0, end: duration() };
+    cursor = 0;
+    drawWave(); refreshButtons();
+  });
+  $("clearSelBtn").addEventListener("click", function () {
+    sel = null;
+    drawWave(); refreshButtons();
+  });
+
+  /* ================= Effects ================= */
+  /* Pure effect functions: used by the buttons below AND by preset
+     apply, so a saved preset repeats exactly the same processing. */
+  function dspNormalize(data) {
+    var peak = 0;
+    data.forEach(function (c) {
+      for (var i = 0; i < c.length; i++) { var a = Math.abs(c[i]); if (a > peak) peak = a; }
+    });
+    if (peak < 0.0001) return null;
+    var gain = 0.89 / peak; /* about -1 dB */
+    return data.map(function (c) {
+      var d = new Float32Array(c.length);
+      for (var i = 0; i < c.length; i++) d[i] = c[i] * gain;
+      return d;
+    });
+  }
+  function dspNoise(data, sr) {
+    /* Light cleanup: rumble high-pass + soft gate on quiet hiss between words. */
+    var frame = Math.max(256, Math.round(sr * 0.02));
+    var nFrames = Math.ceil(data[0].length / frame);
+    var rms = new Float32Array(nFrames);
+    for (var f = 0; f < nFrames; f++) {
+      var sum = 0, count = 0;
+      for (var c = 0; c < data.length; c++) {
+        var d = data[c];
+        for (var i = f * frame; i < Math.min(d.length, (f + 1) * frame); i++) { sum += d[i] * d[i]; count++; }
+      }
+      rms[f] = Math.sqrt(sum / Math.max(1, count));
+    }
+    var sorted = Array.prototype.slice.call(rms).sort(function (a, b) { return a - b; });
+    var floor = sorted[Math.floor(sorted.length * 0.15)] || 0;
+    var thr = Math.max(floor * 2.2, 0.004);
+    var gains = new Float32Array(nFrames);
+    for (var k = 0; k < nFrames; k++) gains[k] = clamp((rms[k] - thr * 0.6) / (thr * 1.4), 0.08, 1);
+    for (var pass = 0; pass < 3; pass++) {
+      var prev = gains.slice();
+      for (var m = 0; m < nFrames; m++) {
+        gains[m] = (prev[Math.max(0, m - 1)] + prev[m] * 2 + prev[Math.min(nFrames - 1, m + 1)]) / 4;
+      }
+    }
+    var alpha = 1 - Math.exp(-2 * Math.PI * 75 / sr); /* ~75 Hz high-pass */
+    return data.map(function (ch) {
+      var d = new Float32Array(ch.length), lp = 0;
+      for (var i = 0; i < ch.length; i++) {
+        lp += alpha * (ch[i] - lp);
+        var hp = ch[i] - lp;
+        var fi = Math.min(nFrames - 1, Math.floor(i / frame));
+        var frac = (i - fi * frame) / frame;
+        var gNow = gains[fi] * (1 - frac) + gains[Math.min(nFrames - 1, fi + 1)] * frac;
+        d[i] = hp * gNow;
+      }
+      return d;
+    });
+  }
+  function joinRanges(data, ranges) {
+    return data.map(function (c) {
+      var total = 0;
+      ranges.forEach(function (r) { total += r[1] - r[0]; });
+      var out = new Float32Array(total), off = 0;
+      ranges.forEach(function (r) {
+        out.set(c.subarray(r[0], r[1]), off);
+        off += r[1] - r[0];
+      });
+      return out;
+    });
+  }
+  function dspRemoveSilence(data, sr) {
+    var frame = Math.max(256, Math.round(sr * 0.02));
+    var nFrames = Math.ceil(data[0].length / frame);
+    var keep = [], silentRun = 0, removed = 0;
+    var maxSilentFrames = Math.round(0.35 / 0.02); /* keep up to 0.35s of pause */
+    for (var f = 0; f < nFrames; f++) {
+      var peak = 0;
+      for (var c = 0; c < data.length; c++) {
+        var d = data[c];
+        for (var i = f * frame; i < Math.min(d.length, (f + 1) * frame); i++) {
+          var a = Math.abs(d[i]); if (a > peak) peak = a;
+        }
+      }
+      if (peak < 0.012) {
+        silentRun++;
+        if (silentRun <= maxSilentFrames) keep.push(f); else removed++;
+      } else { silentRun = 0; keep.push(f); }
+    }
+    if (!removed || !keep.length) return null;
+    var ranges = [], startF = keep[0], prevF = keep[0];
+    for (var k = 1; k < keep.length; k++) {
+      if (keep[k] === prevF + 1) { prevF = keep[k]; }
+      else { ranges.push([startF * frame, Math.min(data[0].length, (prevF + 1) * frame)]); startF = prevF = keep[k]; }
+    }
+    ranges.push([startF * frame, Math.min(data[0].length, (prevF + 1) * frame)]);
+    return { out: joinRanges(data, ranges), removedSec: removed * 0.02 };
+  }
+  function dspFade(data, isIn, a, b) {
+    var len = Math.max(1, b - a);
+    return data.map(function (c) {
+      var d = c.slice();
+      for (var i = a; i < b; i++) {
+        var t = (i - a) / len;
+        d[i] *= isIn ? t : (1 - t);
+      }
+      return d;
+    });
+  }
+  function dspVolume(data, db, a, b) {
+    var gain = Math.pow(10, db / 20);
+    return data.map(function (c) {
+      var d = c.slice();
+      for (var i = a; i < b; i++) d[i] = clamp(d[i] * gain, -1, 1);
+      return d;
+    });
+  }
+
+  $("normalizeBtn").addEventListener("click", function () {
+    var out = dspNormalize(chans);
+    if (!out) { setStatus("The audio is silent, so there is nothing to normalize.", "err"); return; }
+    applyEdit(out, "Normalized — volume raised to full level without clipping.", sel, cursor);
+    recordStep({ type: "normalize" });
+  });
+
+  $("noiseBtn").addEventListener("click", function () {
+    applyEdit(dspNoise(chans, sampleRate),
+      "Noise reduced (light cleanup). Press Undo if the voice sounds too thin.", sel, cursor);
+    recordStep({ type: "noise" });
+  });
+
+  $("removeSilenceBtn").addEventListener("click", function () {
+    var r = dspRemoveSilence(chans, sampleRate);
+    if (!r) { setStatus("No long silent gaps found — nothing to remove.", "ok"); return; }
+    applyEdit(r.out,
+      "Removed " + r.removedSec.toFixed(1) + " seconds of long silence. Short natural pauses were kept.", null, 0);
+    recordStep({ type: "removeSilence" });
+  });
+
+  function fade(isIn) {
+    var s = selSamples();
+    var a, b;
+    if (s) { a = s.a; b = s.b; }
+    else if (isIn) { a = 0; b = Math.min(chans[0].length, Math.round(sampleRate * 3)); }
+    else { b = chans[0].length; a = Math.max(0, b - Math.round(sampleRate * 3)); }
+    applyEdit(dspFade(chans, isIn, a, b), (isIn ? "Fade in" : "Fade out") + " applied" +
+      (s ? " to the selection." : (isIn ? " to the first 3 seconds." : " to the last 3 seconds.")), sel, cursor);
+    /* In a preset, a fade repeats at the start/end of the new audio
+       with the same length. */
+    recordStep({ type: isIn ? "fadeIn" : "fadeOut", seconds: (b - a) / sampleRate });
+  }
+  $("fadeInBtn").addEventListener("click", function () { fade(true); });
+  $("fadeOutBtn").addEventListener("click", function () { fade(false); });
+
+  /* sliders */
+  function bindSlider(id, outId, format) {
+    var el = $(id);
+    var update = function () { $(outId).textContent = format(parseFloat(el.value)); };
+    el.addEventListener("input", update);
+    update();
+    return el;
+  }
+  var volumeSlider = bindSlider("volumeSlider", "volumeOut", function (v) {
+    return (v > 0 ? "+" : "") + v.toFixed(1).replace(/\.0$/, "") + " dB";
+  });
+  var speedSlider = bindSlider("speedSlider", "speedOut", function (v) { return v.toFixed(2) + "×"; });
+  var pitchSlider = bindSlider("pitchSlider", "pitchOut", function (v) {
+    return (v > 0 ? "+" : "") + v + (Math.abs(v) === 1 ? " semitone" : " semitones");
+  });
+  function fmtDb(v) { return (v > 0 ? "+" : "") + v + " dB"; }
+  function fmtPct(v) { return v + "%"; }
+  var eqBassSlider = bindSlider("eqBass", "eqBassOut", fmtDb);
+  var eqLowMidSlider = bindSlider("eqLowMid", "eqLowMidOut", fmtDb);
+  var eqMidSlider = bindSlider("eqMid", "eqMidOut", fmtDb);
+  var eqHighMidSlider = bindSlider("eqHighMid", "eqHighMidOut", fmtDb);
+  var eqTrebleSlider = bindSlider("eqTreble", "eqTrebleOut", fmtDb);
+  var compSlider = bindSlider("compSlider", "compOut", fmtPct);
+  var reverbSlider = bindSlider("reverbSlider", "reverbOut", fmtPct);
+  var echoSlider = bindSlider("echoSlider", "echoOut", fmtPct);
+  bindSlider("musicVolSlider", "musicVolOut", fmtDb);
+  bindSlider("duckSlider", "duckOut", fmtPct);
+
+  $("volumeApplyBtn").addEventListener("click", function () {
+    var db = parseFloat(volumeSlider.value);
+    if (!db) { setStatus("Move the Volume slider first, then press Apply Volume.", "err"); return; }
+    var r = rangeOrAll(), total = chans[0].length;
+    applyEdit(dspVolume(chans, db, r.a, r.b), "Volume " + (db > 0 ? "raised +" : "lowered ") + db + " dB" +
+      (sel ? " on the selection." : " on the whole audio."), sel, cursor);
+    recordStep({ type: "volume", db: db,
+      fromFrac: sel ? r.a / total : 0, toFrac: sel ? r.b / total : 1 });
+  });
+
+  /* WSOLA time-stretch: change speed, keep pitch */
+  function timeStretch(data, rate) {
+    /* rate > 1 = faster (shorter) */
+    var win = 1024, hopOut = 256;
+    var hopIn = hopOut * rate;
+    var outLen = Math.floor(data.length / rate);
+    var out = new Float32Array(outLen + win);
+    var norm = new Float32Array(outLen + win);
+    var windowFn = new Float32Array(win);
+    for (var i = 0; i < win; i++) windowFn[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (win - 1));
+    var search = 256;
+    var inPos = 0, outPos = 0;
+    while (outPos + win < out.length && inPos + win < data.length) {
+      var best = Math.round(inPos);
+      if (outPos > 0) {
+        /* find the offset whose start best continues the output tail */
+        var bestScore = -Infinity;
+        var overlap = win - hopOut;
+        for (var off = -search; off <= search; off += 4) {
+          var cand = Math.round(inPos) + off;
+          if (cand < 0 || cand + overlap >= data.length) continue;
+          var score = 0;
+          for (var j = 0; j < overlap; j += 4) {
+            score += out[outPos + j] * data[cand + j];
+          }
+          if (score > bestScore) { bestScore = score; best = cand; }
+        }
+      }
+      for (var k = 0; k < win; k++) {
+        var v = data[best + k] * windowFn[k];
+        out[outPos + k] += v;
+        norm[outPos + k] += windowFn[k];
+      }
+      inPos += hopIn;
+      outPos += hopOut;
+    }
+    var result = new Float32Array(Math.min(outLen, outPos + hopOut));
+    for (var m = 0; m < result.length; m++) {
+      result[m] = norm[m] > 0.001 ? out[m] / norm[m] : out[m];
+    }
+    return result;
+  }
+  function resample(data, factor) {
+    /* factor > 1 = longer / lower pitch */
+    var outLen = Math.floor(data.length * factor);
+    var out = new Float32Array(outLen);
+    for (var i = 0; i < outLen; i++) {
+      var pos = i / factor;
+      var i0 = Math.floor(pos), frac = pos - i0;
+      var a = data[i0] || 0, b = data[Math.min(data.length - 1, i0 + 1)] || 0;
+      out[i] = a * (1 - frac) + b * frac;
+    }
+    return out;
+  }
+  function alignChannels(list) {
+    var len = Math.min.apply(null, list.map(function (c) { return c.length; }));
+    return list.map(function (c) { return c.slice(0, len); });
+  }
+  $("speedApplyBtn").addEventListener("click", function () {
+    var rate = parseFloat(speedSlider.value);
+    if (Math.abs(rate - 1) < 0.001) { setStatus("Move the Speed slider first, then press Apply Speed.", "err"); return; }
+    setStatus("Changing speed…");
+    setTimeout(function () {
+      var out = alignChannels(chans.map(function (c) { return timeStretch(c, rate); }));
+      applyEdit(out, "Speed changed to " + rate.toFixed(2) + "× (voice pitch kept the same).", null, 0);
+      recordStep({ type: "speed", rate: rate });
+    }, 30);
+  });
+  $("pitchApplyBtn").addEventListener("click", function () {
+    var semis = parseFloat(pitchSlider.value);
+    if (!semis) { setStatus("Move the Pitch slider first, then press Apply Pitch.", "err"); return; }
+    setStatus("Changing pitch…");
+    setTimeout(function () {
+      var factor = Math.pow(2, semis / 12);
+      var out = alignChannels(chans.map(function (c) {
+        return timeStretch(resample(c, 1 / factor), 1 / factor);
+      }));
+      applyEdit(out, "Pitch " + (semis > 0 ? "raised +" : "lowered ") + semis +
+        (Math.abs(semis) === 1 ? " semitone." : " semitones."), null, 0);
+      recordStep({ type: "pitch", semis: semis });
+    }, 30);
+  });
+  /* ===== DSP-BEGIN: pure audio functions (unit-tested) ===== */
+  function dspClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* RBJ biquad coefficients for the equalizer */
+  function biquadCoeffs(type, freq, Q, gainDb, sr) {
+    var A = Math.pow(10, gainDb / 40);
+    var w = 2 * Math.PI * freq / sr, cw = Math.cos(w), sw = Math.sin(w);
+    var alpha = sw / (2 * Q), b0, b1, b2, a0, a1, a2, s;
+    if (type === "lowshelf") {
+      s = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) - (A - 1) * cw + s); b1 = 2 * A * ((A - 1) - (A + 1) * cw);
+      b2 = A * ((A + 1) - (A - 1) * cw - s);
+      a0 = (A + 1) + (A - 1) * cw + s; a1 = -2 * ((A - 1) + (A + 1) * cw);
+      a2 = (A + 1) + (A - 1) * cw - s;
+    } else if (type === "highshelf") {
+      s = 2 * Math.sqrt(A) * alpha;
+      b0 = A * ((A + 1) + (A - 1) * cw + s); b1 = -2 * A * ((A - 1) + (A + 1) * cw);
+      b2 = A * ((A + 1) + (A - 1) * cw - s);
+      a0 = (A + 1) - (A - 1) * cw + s; a1 = 2 * ((A - 1) - (A + 1) * cw);
+      a2 = (A + 1) - (A - 1) * cw - s;
+    } else { /* peaking */
+      b0 = 1 + alpha * A; b1 = -2 * cw; b2 = 1 - alpha * A;
+      a0 = 1 + alpha / A; a1 = -2 * cw; a2 = 1 - alpha / A;
+    }
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
+  }
+  function applyBiquad(data, c) {
+    var out = new Float32Array(data.length), x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (var i = 0; i < data.length; i++) {
+      var x = data[i];
+      var y = c.b0 * x + c.b1 * x1 + c.b2 * x2 - c.a1 * y1 - c.a2 * y2;
+      out[i] = y; x2 = x1; x1 = x; y2 = y1; y1 = y;
+    }
+    return out;
+  }
+  function applyEQ(chans, bands, sr) {
+    return chans.map(function (ch) {
+      var d = ch;
+      bands.forEach(function (b) {
+        if (b.gain) d = applyBiquad(d, biquadCoeffs(b.type, b.freq, b.Q, b.gain, sr));
+      });
+      var out = new Float32Array(d.length);
+      for (var i = 0; i < d.length; i++) out[i] = dspClamp(d[i], -1, 1);
+      return out;
+    });
+  }
+
+  /* Feed-forward compressor: evens out loud and quiet parts.
+     amount 0..1. Linked envelope keeps the stereo image steady. */
+  function compressAudio(chans, amount, sr) {
+    var thrDb = -10 - amount * 22;          /* -10 .. -32 dB */
+    var ratio = 2 + amount * 6;             /* 2:1 .. 8:1 */
+    var knee = 12;
+    var makeupDb = Math.min(12, (-thrDb) * (1 - 1 / ratio) * 0.55);
+    var makeup = Math.pow(10, makeupDb / 20);
+    var atk = Math.exp(-1 / (0.003 * sr)), rel = Math.exp(-1 / (0.25 * sr));
+    var len = chans[0].length, gains = new Float32Array(len), env = 0;
+    for (var i = 0; i < len; i++) {
+      var peak = 0;
+      for (var c = 0; c < chans.length; c++) {
+        var a = Math.abs(chans[c][i]); if (a > peak) peak = a;
+      }
+      var coeff = peak > env ? atk : rel;
+      env = coeff * env + (1 - coeff) * peak;
+      var over = 20 * Math.log10(Math.max(env, 1e-6)) - thrDb, grDb = 0;
+      if (over > knee / 2) grDb = over * (1 - 1 / ratio);
+      else if (over > -knee / 2) { var t = over + knee / 2; grDb = (1 - 1 / ratio) * t * t / (2 * knee); }
+      gains[i] = Math.pow(10, -grDb / 20) * makeup;
+    }
+    return chans.map(function (ch) {
+      var out = new Float32Array(len);
+      for (var j = 0; j < len; j++) out[j] = dspClamp(ch[j] * gains[j], -1, 1);
+      return out;
+    });
+  }
+
+  /* Schroeder reverb (4 damped combs + 2 allpasses) and a feedback
+     echo. Adds a 1.8s tail so the room sound can die away. */
+  function reverbEcho(chans, reverbAmt, echoAmt, sr) {
+    var tail = Math.round(sr * 1.8), len = chans[0].length + tail;
+    var combBase = [1557, 1617, 1491, 1422], apBase = [225, 556];
+    return chans.map(function (ch, ci) {
+      var out = new Float32Array(len);
+      var combs = combBase.map(function (d) {
+        return { buf: new Float32Array(Math.max(1, Math.round((d + ci * 23) * sr / 44100))), idx: 0, lp: 0 };
+      });
+      var aps = apBase.map(function (d) {
+        return { buf: new Float32Array(Math.max(1, Math.round((d + ci * 17) * sr / 44100))), idx: 0 };
+      });
+      var echoDelay = Math.max(1, Math.round(sr * 0.27));
+      var echoBuf = new Float32Array(echoDelay), echoIdx = 0, echoLp = 0;
+      for (var i = 0; i < len; i++) {
+        var x = i < ch.length ? ch[i] : 0, wet = 0, k, m;
+        if (reverbAmt > 0) {
+          var sum = 0;
+          for (k = 0; k < combs.length; k++) {
+            var cb = combs[k], y = cb.buf[cb.idx];
+            cb.lp += 0.45 * (y - cb.lp);
+            cb.buf[cb.idx] = x + cb.lp * 0.86;
+            cb.idx = (cb.idx + 1) % cb.buf.length;
+            sum += y;
+          }
+          var v = sum * 0.25;
+          for (m = 0; m < aps.length; m++) {
+            var ap = aps[m], bufOut = ap.buf[ap.idx];
+            ap.buf[ap.idx] = v + bufOut * 0.5;
+            ap.idx = (ap.idx + 1) % ap.buf.length;
+            v = bufOut - v;
+          }
+          wet += v * reverbAmt * 1.0;
+        }
+        if (echoAmt > 0) {
+          var e = echoBuf[echoIdx];
+          echoLp += 0.35 * (e - echoLp);
+          echoBuf[echoIdx] = x + echoLp * 0.38;
+          echoIdx = (echoIdx + 1) % echoDelay;
+          wet += e * echoAmt * 0.75;
+        }
+        out[i] = dspClamp(x + wet, -1, 1);
+      }
+      return out;
+    });
+  }
+
+  /* Click / pop removal: a sample far from the median of its
+     neighbours is a spike — replace it with that median. */
+  function removeClicks(chans) {
+    var fixed = 0;
+    var out = chans.map(function (ch) {
+      var d = ch.slice();
+      for (var i = 2; i < ch.length - 2; i++) {
+        var mid = (ch[i - 1] + ch[i + 1]) / 2;
+        if (Math.abs(ch[i] - mid) < 0.09) continue;   /* cheap gate */
+        var w = [ch[i - 2], ch[i - 1], ch[i], ch[i + 1], ch[i + 2]]
+          .sort(function (a, b) { return a - b; });
+        if (Math.abs(ch[i] - w[2]) > 0.16) { d[i] = w[2]; fixed++; }
+      }
+      return d;
+    });
+    out.fixedCount = fixed;
+    return out;
+  }
+
+  /* Breath reduction: quiet, noisy (high zero-crossing) frames
+     between phrases are breaths — turn them down, keep the voice. */
+  function reduceBreaths(chans, sr) {
+    var frame = Math.max(128, Math.round(sr * 0.02));
+    var len = chans[0].length, nF = Math.ceil(len / frame);
+    var rms = new Float32Array(nF), zcr = new Float32Array(nF);
+    for (var f = 0; f < nF; f++) {
+      var a = f * frame, b = Math.min(len, a + frame), sum = 0, cross = 0, prev = 0;
+      for (var i = a; i < b; i++) {
+        var v = 0;
+        for (var c = 0; c < chans.length; c++) v += chans[c][i];
+        v /= chans.length;
+        sum += v * v;
+        if (i > a && ((v >= 0) !== (prev >= 0))) cross++;
+        prev = v;
+      }
+      rms[f] = Math.sqrt(sum / Math.max(1, b - a));
+      zcr[f] = cross / Math.max(1, b - a);
+    }
+    var sorted = Array.prototype.slice.call(rms).sort(function (x, y) { return x - y; });
+    var ref = sorted[Math.floor(sorted.length * 0.75)] || 0;
+    var gains = new Float32Array(nF), reduced = 0;
+    for (var k = 0; k < nF; k++) {
+      var breath = ref > 0.02 && rms[k] > 0.006 && rms[k] < 0.42 * ref && zcr[k] > 0.16;
+      gains[k] = breath ? 0.22 : 1;
+      if (breath) reduced++;
+    }
+    for (var pass = 0; pass < 3; pass++) {
+      var prevG = gains.slice();
+      for (var m = 0; m < nF; m++) {
+        gains[m] = (prevG[Math.max(0, m - 1)] + prevG[m] * 2 + prevG[Math.min(nF - 1, m + 1)]) / 4;
+      }
+    }
+    var out = chans.map(function (ch) {
+      var d = new Float32Array(len);
+      for (var i = 0; i < len; i++) {
+        var fi = Math.min(nF - 1, Math.floor(i / frame));
+        var frac = (i - fi * frame) / frame;
+        var g = gains[fi] * (1 - frac) + gains[Math.min(nF - 1, fi + 1)] * frac;
+        d[i] = ch[i] * g;
+      }
+      return d;
+    });
+    out.reducedFrames = reduced;
+    return out;
+  }
+
+  /* Auto-ducking curve: how much the music is turned down at each
+     10ms step, following the voice loudness (fast down, slow up). */
+  function duckGainCurve(voiceChans, sr, duckAmt) {
+    var hop = Math.max(64, Math.round(sr * 0.01));
+    var len = voiceChans[0].length, n = Math.ceil(len / hop);
+    var curve = new Float32Array(n), env = 0;
+    var atk = Math.exp(-hop / (0.05 * sr)), rel = Math.exp(-hop / (0.35 * sr));
+    for (var f = 0; f < n; f++) {
+      var a = f * hop, b = Math.min(len, a + hop), sum = 0, count = 0;
+      for (var c = 0; c < voiceChans.length; c++) {
+        var d = voiceChans[c];
+        for (var i = a; i < b; i++) { sum += d[i] * d[i]; count++; }
+      }
+      var rms = Math.sqrt(sum / Math.max(1, count));
+      var coeff = rms > env ? atk : rel;
+      env = coeff * env + (1 - coeff) * rms;
+      curve[f] = 1 - duckAmt * dspClamp(env / 0.10, 0, 1);
+    }
+    return { curve: curve, hop: hop };
+  }
+
+  /* Mix background music under the voice. Output is the voice
+     length; music starts at offsetSec, repeats if asked, ducks
+     under speech, and fades out over the last 0.6 seconds. */
+  function mixMusic(voice, musicChans, opts) {
+    var sr = opts.sr, len = voice[0].length;
+    var mus = musicChans;
+    if (voice.length === 1 && mus.length === 2) {
+      var mono = new Float32Array(mus[0].length);
+      for (var j = 0; j < mono.length; j++) mono[j] = (mus[0][j] + mus[1][j]) / 2;
+      mus = [mono];
+    }
+    var gain = Math.pow(10, opts.gainDb / 20);
+    var offset = Math.round(opts.offsetSec * sr);
+    var duck = opts.duckAmt > 0 ? duckGainCurve(voice, sr, opts.duckAmt) : null;
+    var fadeOut = Math.max(1, Math.round(sr * 0.6));
+    return voice.map(function (ch, ci) {
+      var out = new Float32Array(len);
+      var mCh = mus.length === 1 ? mus[0] : mus[Math.min(ci, mus.length - 1)];
+      for (var i = 0; i < len; i++) {
+        var m = 0, mi = i - offset;
+        if (mi >= 0 && mCh.length) {
+          if (opts.repeat) m = mCh[mi % mCh.length];
+          else if (mi < mCh.length) m = mCh[mi];
+        }
+        var g = gain;
+        if (duck) g *= duck.curve[Math.min(duck.curve.length - 1, Math.floor(i / duck.hop))];
+        if (i > len - fadeOut) g *= (len - i) / fadeOut;
+        out[i] = dspClamp(ch[i] + m * g, -1, 1);
+      }
+      return out;
+    });
+  }
+  /* ===== DSP-END ===== */
+
+  /* ================= Equalizer ================= */
+  $("eqApplyBtn").addEventListener("click", function () {
+    var bands = [
+      { type: "lowshelf", freq: 100, Q: 0.7, gain: parseFloat(eqBassSlider.value), name: "Bass" },
+      { type: "peaking", freq: 300, Q: 1, gain: parseFloat(eqLowMidSlider.value), name: "Low-Mid" },
+      { type: "peaking", freq: 1000, Q: 1, gain: parseFloat(eqMidSlider.value), name: "Mid" },
+      { type: "peaking", freq: 3000, Q: 1, gain: parseFloat(eqHighMidSlider.value), name: "High-Mid" },
+      { type: "highshelf", freq: 8000, Q: 0.7, gain: parseFloat(eqTrebleSlider.value), name: "Treble" }
+    ];
+    var changed = bands.filter(function (b) { return b.gain !== 0; });
+    if (!changed.length) { setStatus("Move an EQ slider first — Bass Boost / Cut, Mid, Treble — then press Apply EQ.", "err"); return; }
+    setStatus("Applying EQ…");
+    setTimeout(function () {
+      var summary = changed.map(function (b) {
+        return b.name + " " + (b.gain > 0 ? "+" : "") + b.gain + " dB";
+      }).join(", ");
+      applyEdit(applyEQ(chans, bands, sampleRate), "EQ applied: " + summary + ".", sel, cursor);
+      recordStep({ type: "eq", bass: bands[0].gain, lowMid: bands[1].gain, mid: bands[2].gain,
+        highMid: bands[3].gain, treble: bands[4].gain });
+    }, 30);
+  });
+  $("eqResetBtn").addEventListener("click", function () {
+    [eqBassSlider, eqLowMidSlider, eqMidSlider, eqHighMidSlider, eqTrebleSlider].forEach(function (el) {
+      el.value = 0;
+      el.dispatchEvent(new Event("input"));
+    });
+    setStatus("EQ sliders reset to 0 dB.", "ok");
+  });
+
+  /* ================= Compressor, reverb / echo ================= */
+  $("compApplyBtn").addEventListener("click", function () {
+    var amount = parseFloat(compSlider.value) / 100;
+    if (!amount) { setStatus("Move the Compressor slider first, then press Apply Compressor.", "err"); return; }
+    setStatus("Compressing…");
+    setTimeout(function () {
+      applyEdit(compressAudio(chans, amount, sampleRate),
+        "Compressor applied (" + compSlider.value + "%) — loud and quiet parts are now more even.", sel, cursor);
+      recordStep({ type: "compressor", amount: parseFloat(compSlider.value) });
+    }, 30);
+  });
+  $("reverbApplyBtn").addEventListener("click", function () {
+    var rev = parseFloat(reverbSlider.value) / 100;
+    var ech = parseFloat(echoSlider.value) / 100;
+    if (!rev && !ech) { setStatus("Move the Reverb or Echo slider first, then press Apply.", "err"); return; }
+    setStatus("Adding reverb / echo…");
+    setTimeout(function () {
+      var parts = [];
+      if (rev) parts.push("Reverb " + reverbSlider.value + "%");
+      if (ech) parts.push("Echo " + echoSlider.value + "%");
+      applyEdit(reverbEcho(chans, rev, ech, sampleRate),
+        parts.join(" and ") + " applied. A short tail was added at the end so the room sound can fade.", null, cursor);
+      recordStep({ type: "reverb", reverb: parseFloat(reverbSlider.value), echo: parseFloat(echoSlider.value) });
+    }, 30);
+  });
+
+  /* ================= Clicks, breaths, mono, repeat ================= */
+  $("clickBtn").addEventListener("click", function () {
+    setStatus("Removing clicks and pops…");
+    setTimeout(function () {
+      var out = removeClicks(chans);
+      if (!out.fixedCount) { setStatus("No clicks or pops found — the audio is already clean.", "ok"); return; }
+      applyEdit(out, "Removed " + out.fixedCount + " click/pop spots. Press Undo if the voice sounds dull.", sel, cursor);
+      recordStep({ type: "clicks" });
+    }, 30);
+  });
+  $("breathBtn").addEventListener("click", function () {
+    setStatus("Reducing breath sounds…");
+    setTimeout(function () {
+      var out = reduceBreaths(chans, sampleRate);
+      if (!out.reducedFrames) { setStatus("No clear breath sounds found between sentences.", "ok"); return; }
+      applyEdit(out, "Breath sounds reduced. Press Undo if any soft words became too quiet.", sel, cursor);
+      recordStep({ type: "breaths" });
+    }, 30);
+  });
+  $("monoBtn").addEventListener("click", function () {
+    if (chans.length === 2) {
+      var mono = new Float32Array(chans[0].length);
+      for (var i = 0; i < mono.length; i++) mono[i] = (chans[0][i] + chans[1][i]) / 2;
+      applyEdit([mono], "Converted to mono (one channel).", sel, cursor);
+      recordStep({ type: "channels", to: "mono" });
+    } else {
+      applyEdit([chans[0].slice(), chans[0].slice()], "Converted to stereo (same sound on both sides).", sel, cursor);
+      recordStep({ type: "channels", to: "stereo" });
+    }
+  });
+  $("repeatBtn").addEventListener("click", function () {
+    var s = selSamples(); if (!s) return;
+    var times = clamp(Math.round(parseFloat($("repeatCount").value) || 2), 2, 20);
+    $("repeatCount").value = times;
+    var block = chans.map(function (c) { return c.slice(s.a, s.b); });
+    var parts = [[0, s.b]];
+    for (var k = 1; k < times; k++) parts.push({ data: block });
+    parts.push([s.b, chans[0].length]);
+    applyEdit(joinParts(parts),
+      "Selected part now repeats " + times + " times in total.", null, sel.start);
+    excludedEdits++; updatePresetUI();
+  });
+
+  /* ================= Background music ================= */
+  function refreshMusicUI() {
+    var has = !!music;
+    $("musicRemoveBtn").hidden = !has;
+    $("musicMixBtn").disabled = !has;
+    $("musicInfo").innerHTML = has
+      ? "Music: <b>" + music.name.replace(/</g, "&lt;") + "</b> · " +
+        fmt(music.chans[0].length / sampleRate) + " · " +
+        (music.chans.length === 2 ? "Stereo" : "Mono") +
+        ". Press Play to hear it under your voice."
+      : "No music added yet. Add a music file and it will play under your voice — downloads include the music too.";
+  }
+  $("musicAddBtn").addEventListener("click", function () { $("musicInput").click(); });
+  $("musicInput").addEventListener("change", function () {
+    var file = this.files[0];
+    this.value = "";
+    if (!file) return;
+    ensureCtx();
+    setStatus("Opening music…");
+    file.arrayBuffer().then(function (buf) {
+      return actx.decodeAudioData(buf.slice(0));
+    }).then(function (audio) {
+      var list = [];
+      var n = Math.min(2, audio.numberOfChannels);
+      for (var i = 0; i < n; i++) {
+        var d = audio.getChannelData(i).slice();
+        if (audio.sampleRate !== sampleRate) d = resample(d, sampleRate / audio.sampleRate);
+        list.push(d);
+      }
+      music = { chans: list, name: file.name.replace(/\.[^.]+$/, "") || "music" };
+      refreshMusicUI();
+      setStatus("Music added. Press Play to hear the voice with music, adjust Music Volume, then download or press Mix Music Into Audio.", "ok");
+    }).catch(function () {
+      setStatus("That music file could not be opened. Try an MP3, WAV, M4A or OGG file.", "err");
+    });
+  });
+  $("musicRemoveBtn").addEventListener("click", function () {
+    music = null;
+    stopPlayback();
+    refreshMusicUI();
+    setStatus("Background music removed.", "ok");
+  });
+  $("musicRepeatBtn").addEventListener("click", function () {
+    musicRepeat = !musicRepeat;
+    this.classList.toggle("on", musicRepeat);
+    this.setAttribute("aria-pressed", musicRepeat ? "true" : "false");
+    setStatus(musicRepeat ? "Music will repeat until the voice ends." : "Music will play once, then stop.", "ok");
+  });
+  $("duckBtn").addEventListener("click", function () {
+    duckOn = !duckOn;
+    this.classList.toggle("on", duckOn);
+    this.setAttribute("aria-pressed", duckOn ? "true" : "false");
+    setStatus(duckOn ? "Auto Ducking on — music lowers while you speak." : "Auto Ducking off — music stays at one volume.", "ok");
+  });
+  $("musicMixBtn").addEventListener("click", function () {
+    if (!music) return;
+    setStatus("Mixing music into the audio…");
+    setTimeout(function () {
+      var mset = musicSettings();
+      var mixed = mixMusic(chans, music.chans, mset);
+      music = null;
+      refreshMusicUI();
+      applyEdit(mixed, "Music mixed into the audio" + (duckOn ? " with auto ducking" : "") +
+        ". Undo brings back the voice-only audio and you can add music again.", null, 0);
+      recordStep({ type: "musicMix", gainDb: mset.gainDb, offsetSec: mset.offsetSec,
+        repeat: mset.repeat, duckAmt: mset.duckAmt });
+    }, 30);
+  });
+  function exportChans() {
+    return music ? mixMusic(chans, music.chans, musicSettings()) : chans;
+  }
+
+  /* ================= Presets =================
+     Every effect applied above is recorded in `recipe` in order.
+     Save Preset stores that chain by name on this device
+     (localStorage), so it survives reloads and tool resets.
+     Apply Preset runs the whole chain, in order, on the current
+     audio as ONE undo step. Cut/selection edits (delete, trim,
+     paste, repeat a part) depend on the old audio's timing, so
+     they are counted and reported, not repeated. A music step
+     stores the music settings only — add the music file again on
+     the new audio and the preset mixes it with those settings. */
+  var PRESET_KEY = "voiceEditorPresets.v1";
+  var presets = loadPresets();
+  var selectedPresetName = presets.length ? presets[0].name : "";
+  var presetApplying = false;
+  var presetOptionsSig = null;
+
+  function loadPresets() {
+    try {
+      var raw = localStorage.getItem(PRESET_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) return [];
+      return list.map(function (pr) {
+        if (!pr || typeof pr.name !== "string" || !Array.isArray(pr.steps)) return null;
+        var steps = pr.steps.map(sanitizeStep).filter(Boolean);
+        return steps.length ? { name: pr.name.slice(0, 60), steps: steps } : null;
+      }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function storePresets() {
+    try { localStorage.setItem(PRESET_KEY, JSON.stringify(presets)); return true; }
+    catch (e) { return false; }
+  }
+  function num(v, lo, hi, dflt) {
+    v = parseFloat(v);
+    return isFinite(v) ? clamp(v, lo, hi) : dflt;
+  }
+  function sanitizeStep(st) {
+    if (!st || typeof st.type !== "string") return null;
+    switch (st.type) {
+      case "normalize": case "noise": case "removeSilence":
+      case "clicks": case "breaths":
+        return { type: st.type };
+      case "fadeIn": case "fadeOut":
+        return { type: st.type, seconds: num(st.seconds, 0.05, 30, 3) };
+      case "volume":
+        return { type: "volume", db: num(st.db, -24, 24, 0),
+          fromFrac: num(st.fromFrac, 0, 1, 0), toFrac: num(st.toFrac, 0, 1, 1) };
+      case "speed": return { type: "speed", rate: num(st.rate, 0.5, 2, 1) };
+      case "pitch": return { type: "pitch", semis: Math.round(num(st.semis, -6, 6, 0)) };
+      case "eq":
+        return { type: "eq", bass: num(st.bass, -15, 15, 0), lowMid: num(st.lowMid, -15, 15, 0),
+          mid: num(st.mid, -15, 15, 0), highMid: num(st.highMid, -15, 15, 0),
+          treble: num(st.treble, -15, 15, 0) };
+      case "compressor": return { type: "compressor", amount: num(st.amount, 0, 100, 50) };
+      case "reverb":
+        return { type: "reverb", reverb: num(st.reverb, 0, 100, 0), echo: num(st.echo, 0, 100, 0) };
+      case "channels":
+        return { type: "channels", to: st.to === "stereo" ? "stereo" : "mono" };
+      case "musicMix":
+        return { type: "musicMix", gainDb: num(st.gainDb, -40, 0, -18),
+          offsetSec: num(st.offsetSec, 0, 3600, 0), repeat: st.repeat !== false,
+          duckAmt: num(st.duckAmt, 0, 1, 0) };
+      default: return null;
+    }
+  }
+  function stepLabel(st) {
+    switch (st.type) {
+      case "normalize": return "Normalize";
+      case "noise": return "Reduce Noise";
+      case "removeSilence": return "Remove Silence (long gaps)";
+      case "clicks": return "Remove Clicks / Pops";
+      case "breaths": return "Reduce Breaths";
+      case "fadeIn": return "Fade In (" + st.seconds.toFixed(1) + "s at the start)";
+      case "fadeOut": return "Fade Out (" + st.seconds.toFixed(1) + "s at the end)";
+      case "volume": return "Volume " + (st.db > 0 ? "+" : "") + st.db + " dB" +
+        (st.fromFrac > 0 || st.toFrac < 1 ? " (same part of the audio)" : "");
+      case "speed": return "Speed " + st.rate.toFixed(2) + "×";
+      case "pitch": return "Pitch " + (st.semis > 0 ? "+" : "") + st.semis + " semitones";
+      case "eq": return "EQ — Bass " + fmtDb(st.bass) + ", Low-Mid " + fmtDb(st.lowMid) +
+        ", Mid " + fmtDb(st.mid) + ", High-Mid " + fmtDb(st.highMid) + ", Treble " + fmtDb(st.treble);
+      case "compressor": return "Compressor " + st.amount + "%";
+      case "reverb": return "Reverb " + st.reverb + "%" + (st.echo ? ", Echo " + st.echo + "%" : "");
+      case "channels": return st.to === "mono" ? "Stereo to Mono" : "Mono to Stereo";
+      case "musicMix": return "Background music mix (" + st.gainDb + " dB" +
+        (st.duckAmt > 0 ? ", auto ducking " + Math.round(st.duckAmt * 100) + "%" : "") +
+        ") — add the music file first";
+      default: return st.type;
+    }
+  }
+  function currentStepsForSave() {
+    var steps = recipe.map(function (st) { return Object.assign({}, st); });
+    if (music) {
+      var mset = musicSettings();
+      steps.push({ type: "musicMix", gainDb: mset.gainDb, offsetSec: mset.offsetSec,
+        repeat: mset.repeat, duckAmt: mset.duckAmt });
+    }
+    return steps;
+  }
+  function findPreset(name) {
+    for (var i = 0; i < presets.length; i++) if (presets[i].name === name) return presets[i];
+    return null;
+  }
+  function updatePresetUI() {
+    var selEl = $("presetSelect");
+    var sig = presets.map(function (pr) { return pr.name; }).join("\n");
+    if (sig !== presetOptionsSig) {
+      presetOptionsSig = sig;
+      selEl.innerHTML = "";
+      if (!presets.length) {
+        var none = document.createElement("option");
+        none.value = ""; none.textContent = "No presets yet";
+        selEl.appendChild(none);
+      } else {
+        presets.forEach(function (pr) {
+          var opt = document.createElement("option");
+          opt.value = pr.name;
+          opt.textContent = pr.name + " (" + pr.steps.length + (pr.steps.length === 1 ? " step)" : " steps)");
+          selEl.appendChild(opt);
+        });
+      }
+    }
+    if (!findPreset(selectedPresetName)) selectedPresetName = presets.length ? presets[0].name : "";
+    selEl.value = selectedPresetName;
+    var steps = chans ? currentStepsForSave().length : 0;
+    $("presetSaveBtn").textContent = steps ? "Save (" + steps + ")" : "Save";
+    $("presetSaveBtn").disabled = !chans || !steps || presetApplying;
+    $("presetApplyBtn").disabled = !chans || !selectedPresetName || presetApplying;
+    $("presetDeleteBtn").disabled = !selectedPresetName || presetApplying;
+    selEl.disabled = !presets.length || presetApplying;
+  }
+  $("presetSelect").addEventListener("change", function () {
+    selectedPresetName = this.value;
+    updatePresetUI();
+  });
+
+  /* Run one preset step on `data`. Returns {data} or {skipped: reason}. */
+  function runPresetStep(data, st) {
+    var out, total = data[0].length;
+    switch (st.type) {
+      case "normalize":
+        out = dspNormalize(data);
+        return out ? { data: out } : { skipped: "Normalize (audio is silent)" };
+      case "noise": return { data: dspNoise(data, sampleRate) };
+      case "removeSilence": {
+        var r = dspRemoveSilence(data, sampleRate);
+        return r ? { data: r.out } : { skipped: "Remove Silence (no long gaps)" };
+      }
+      case "clicks": return { data: removeClicks(data) };
+      case "breaths": return { data: reduceBreaths(data, sampleRate) };
+      case "fadeIn": {
+        var bIn = Math.min(total, Math.round(sampleRate * st.seconds));
+        return { data: dspFade(data, true, 0, bIn) };
+      }
+      case "fadeOut": {
+        var aOut = Math.max(0, total - Math.round(sampleRate * st.seconds));
+        return { data: dspFade(data, false, aOut, total) };
+      }
+      case "volume":
+        return { data: dspVolume(data, st.db,
+          Math.floor(st.fromFrac * total), Math.ceil(st.toFrac * total)) };
+      case "speed":
+        return { data: alignChannels(data.map(function (c) { return timeStretch(c, st.rate); })) };
+      case "pitch": {
+        var factor = Math.pow(2, st.semis / 12);
+        return { data: alignChannels(data.map(function (c) {
+          return timeStretch(resample(c, 1 / factor), 1 / factor);
+        })) };
+      }
+      case "eq":
+        return { data: applyEQ(data, [
+          { type: "lowshelf", freq: 100, Q: 0.7, gain: st.bass },
+          { type: "peaking", freq: 300, Q: 1, gain: st.lowMid },
+          { type: "peaking", freq: 1000, Q: 1, gain: st.mid },
+          { type: "peaking", freq: 3000, Q: 1, gain: st.highMid },
+          { type: "highshelf", freq: 8000, Q: 0.7, gain: st.treble }
+        ], sampleRate) };
+      case "compressor":
+        return { data: compressAudio(data, st.amount / 100, sampleRate) };
+      case "reverb":
+        return { data: reverbEcho(data, st.reverb / 100, st.echo / 100, sampleRate) };
+      case "channels":
+        if (st.to === "mono") {
+          if (data.length === 1) return { skipped: "Stereo to Mono (already mono)" };
+          var mono = new Float32Array(total);
+          for (var i = 0; i < total; i++) mono[i] = (data[0][i] + data[1][i]) / 2;
+          return { data: [mono] };
+        }
+        if (data.length === 2) return { skipped: "Mono to Stereo (already stereo)" };
+        return { data: [data[0].slice(), data[0].slice()] };
+      case "musicMix":
+        if (!music) return { skipped: "Background music (add the music file, then apply again)" };
+        return { data: mixMusic(data, music.chans, {
+          gainDb: st.gainDb, offsetSec: st.offsetSec, repeat: st.repeat,
+          duckAmt: st.duckAmt, sr: sampleRate }), usedMusic: true };
+      default:
+        return { skipped: st.type };
+    }
+  }
+  function syncSlidersToStep(st) {
+    function set(el, v) { el.value = v; el.dispatchEvent(new Event("input")); }
+    if (st.type === "volume") set(volumeSlider, st.db);
+    else if (st.type === "speed") set(speedSlider, st.rate);
+    else if (st.type === "pitch") set(pitchSlider, st.semis);
+    else if (st.type === "compressor") set(compSlider, st.amount);
+    else if (st.type === "reverb") { set(reverbSlider, st.reverb); set(echoSlider, st.echo); }
+    else if (st.type === "eq") {
+      set(eqBassSlider, st.bass); set(eqLowMidSlider, st.lowMid); set(eqMidSlider, st.mid);
+      set(eqHighMidSlider, st.highMid); set(eqTrebleSlider, st.treble);
+    } else if (st.type === "musicMix") {
+      set($("musicVolSlider"), st.gainDb);
+      set($("duckSlider"), Math.round(st.duckAmt * 100));
+      $("musicOffset").value = st.offsetSec;
+    }
+  }
+
+  $("presetApplyBtn").addEventListener("click", function () {
+    var preset = findPreset(selectedPresetName);
+    if (!preset || !chans || presetApplying) return;
+    var steps = preset.steps.map(sanitizeStep).filter(Boolean);
+    if (!steps.length) { setStatus("That preset has no usable steps.", "err"); return; }
+    presetApplying = true;
+    stopPlayback();
+    updatePresetUI();
+    var data = chans, applied = [], skipped = [], usedMusic = false, i = 0;
+    function next() {
+      if (i >= steps.length) {
+        presetApplying = false;
+        if (!applied.length) {
+          updatePresetUI();
+          setStatus("Preset \"" + preset.name + "\" changed nothing — skipped: " +
+            skipped.join("; ") + ".", "err");
+          return;
+        }
+        if (usedMusic) { music = null; refreshMusicUI(); }
+        applyEdit(data, "Preset \"" + preset.name + "\" applied — " + applied.length +
+          (applied.length === 1 ? " step" : " steps") + " in order" +
+          (skipped.length ? ". Skipped: " + skipped.join("; ") : "") +
+          ". One Undo removes the whole preset.", null, 0);
+        recipe = recipe.concat(applied);
+        updatePresetUI();
+        return;
+      }
+      var st = steps[i];
+      setStatus("Applying preset \"" + preset.name + "\" — step " + (i + 1) + " of " +
+        steps.length + ": " + stepLabel(st) + "…");
+      setTimeout(function () {
+        var r = runPresetStep(data, st);
+        if (r.skipped) skipped.push(r.skipped);
+        else {
+          data = r.data;
+          applied.push(st);
+          if (r.usedMusic) usedMusic = true;
+          syncSlidersToStep(st);
+        }
+        i++;
+        next();
+      }, 30);
+    }
+    next();
+  });
+
+  /* Save dialog: in-page name entry, works inside the dashboard frame */
+  function openPresetModal() {
+    var steps = currentStepsForSave();
+    if (!steps.length) {
+      setStatus("Edit the audio first — apply an effect like Reduce Noise, EQ or Compressor — then save those steps as a preset.", "err");
+      return;
+    }
+    var list = $("presetStepsList");
+    list.innerHTML = "";
+    steps.forEach(function (st) {
+      var li = document.createElement("li");
+      li.textContent = stepLabel(st);
+      list.appendChild(li);
+    });
+    $("presetModalNote").textContent =
+      "These " + steps.length + (steps.length === 1 ? " effect" : " effects") +
+      ", in this order, will be saved on this device. On a new audio, choose the preset and press Apply Preset." +
+      (excludedEdits ? " Note: " + excludedEdits + " cut/selection edit" +
+        (excludedEdits === 1 ? "" : "s") +
+        " (delete, trim, paste, repeat a part) cannot repeat on a different audio, so " +
+        (excludedEdits === 1 ? "it is" : "they are") + " not in the preset." : "");
+    $("presetNameInput").value = "";
+    $("presetNameInput").placeholder = "e.g. My Story Voice";
+    $("presetModal").hidden = false;
+    $("presetNameInput").focus();
+  }
+  function closePresetModal() { $("presetModal").hidden = true; }
+  $("presetSaveBtn").addEventListener("click", openPresetModal);
+  $("presetCancelBtn").addEventListener("click", closePresetModal);
+  $("presetModal").addEventListener("click", function (e) {
+    if (e.target === this) closePresetModal();
+  });
+  $("presetNameInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") $("presetConfirmSaveBtn").click();
+    else if (e.key === "Escape") closePresetModal();
+  });
+  $("presetConfirmSaveBtn").addEventListener("click", function () {
+    var steps = currentStepsForSave();
+    if (!steps.length) { closePresetModal(); return; }
+    var name = $("presetNameInput").value.trim().slice(0, 60) ||
+      ("Preset " + (presets.length + 1));
+    var existing = findPreset(name);
+    if (existing) existing.steps = steps;
+    else presets.push({ name: name, steps: steps });
+    selectedPresetName = name;
+    presetOptionsSig = null;
+    var saved = storePresets();
+    closePresetModal();
+    updatePresetUI();
+    setStatus(saved
+      ? "Preset \"" + name + "\" saved (" + steps.length +
+        (steps.length === 1 ? " step" : " steps") +
+        "). Open a new audio, choose it in the dropdown left of Select All, and press Apply Preset."
+      : "Preset \"" + name + "\" is ready for this session, but this browser would not store it permanently.",
+      saved ? "ok" : "err");
+  });
+  $("presetDeleteBtn").addEventListener("click", function () {
+    var preset = findPreset(selectedPresetName);
+    if (!preset) return;
+    presets = presets.filter(function (pr) { return pr.name !== preset.name; });
+    selectedPresetName = presets.length ? presets[0].name : "";
+    presetOptionsSig = null;
+    storePresets();
+    updatePresetUI();
+    setStatus("Preset \"" + preset.name + "\" deleted.", "ok");
+  });
+  $("presetExportBtn").addEventListener("click", function () {
+    var preset = findPreset(selectedPresetName);
+    if (!preset) {
+      setStatus("Save a preset first, or choose one in the dropdown, then export it.", "err");
+      return;
+    }
+    download(new Blob([JSON.stringify(
+      { app: "Voice Editor preset", name: preset.name, steps: preset.steps }, null, 2)],
+      { type: "application/json" }),
+      preset.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + "-preset.json");
+    setStatus("Preset \"" + preset.name + "\" exported as a file.", "ok");
+  });
+  $("presetImportBtn").addEventListener("click", function () { $("presetImportInput").click(); });
+  $("presetImportInput").addEventListener("change", function () {
+    var file = this.files[0];
+    this.value = "";
+    if (!file) return;
+    file.text().then(function (text) {
+      var parsed = JSON.parse(text);
+      var incoming = Array.isArray(parsed) ? parsed
+        : (Array.isArray(parsed.presets) ? parsed.presets : [parsed]);
+      var added = 0, lastName = "";
+      incoming.forEach(function (pr) {
+        if (!pr || !Array.isArray(pr.steps)) return;
+        var steps = pr.steps.map(sanitizeStep).filter(Boolean);
+        if (!steps.length) return;
+        var base = (typeof pr.name === "string" && pr.name.trim())
+          ? pr.name.trim().slice(0, 60) : "Imported Preset";
+        var name = base, n = 2;
+        while (findPreset(name)) { name = base + " " + n; n++; }
+        presets.push({ name: name, steps: steps });
+        lastName = name; added++;
+      });
+      if (!added) throw new Error("no preset");
+      selectedPresetName = lastName;
+      presetOptionsSig = null;
+      storePresets();
+      closePresetModal();
+      updatePresetUI();
+      setStatus("Imported " + added + (added === 1 ? " preset" : " presets") +
+        ". Choose \"" + lastName + "\" in the dropdown and press Apply Preset.", "ok");
+    }).catch(function () {
+      setStatus("That file is not a Voice Editor preset file.", "err");
+    });
+  });
+  updatePresetUI();
+
+  /* ================= Export ================= */
+  function download(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  }
+  function encodeWav(data) {
+    var nCh = data.length, len = data[0].length;
+    var bytes = 44 + len * nCh * 2;
+    var buf = new ArrayBuffer(bytes);
+    var v = new DataView(buf);
+    function str(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+    str(0, "RIFF"); v.setUint32(4, bytes - 8, true); str(8, "WAVE");
+    str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, nCh, true); v.setUint32(24, sampleRate, true);
+    v.setUint32(28, sampleRate * nCh * 2, true); v.setUint16(32, nCh * 2, true);
+    v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, len * nCh * 2, true);
+    var off = 44;
+    for (var i = 0; i < len; i++) {
+      for (var c = 0; c < nCh; c++) {
+        var s = clamp(data[c][i], -1, 1);
+        v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        off += 2;
+      }
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+  $("downloadWavBtn").addEventListener("click", function () {
+    if (!chans) return;
+    download(encodeWav(exportChans()), fileName + "-edited.wav");
+    setStatus("WAV downloaded: " + fileName + "-edited.wav" +
+      (music ? " (background music included)" : ""), "ok");
+  });
+  function toInt16(data) {
+    var out = new Int16Array(data.length);
+    for (var i = 0; i < data.length; i++) {
+      var s = clamp(data[i], -1, 1);
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+    }
+    return out;
+  }
+  $("downloadMp3Btn").addEventListener("click", function () {
+    if (!chans) return;
+    if (typeof lamejs === "undefined" || !lamejs.Mp3Encoder) {
+      download(encodeWav(exportChans()), fileName + "-edited.wav");
+      setStatus("MP3 maker could not load (it needs internet once), so a WAV file was downloaded instead — same sound, bigger file.", "err");
+      return;
+    }
+    setStatus("Making MP3… for a long audio this can take a little while.");
+    var btn = $("downloadMp3Btn");
+    btn.disabled = true;
+    setTimeout(function () {
+      try {
+        var data = exportChans();
+        var nCh = data.length;
+        var encoder = new lamejs.Mp3Encoder(nCh, sampleRate, 192);
+        var left = toInt16(data[0]);
+        var right = nCh === 2 ? toInt16(data[1]) : null;
+        var parts = [], block = 1152;
+        for (var i = 0; i < left.length; i += block) {
+          var l = left.subarray(i, i + block);
+          var encoded = right
+            ? encoder.encodeBuffer(l, right.subarray(i, i + block))
+            : encoder.encodeBuffer(l);
+          if (encoded.length) parts.push(new Uint8Array(encoded));
+        }
+        var end = encoder.flush();
+        if (end.length) parts.push(new Uint8Array(end));
+        download(new Blob(parts, { type: "audio/mpeg" }), fileName + "-edited.mp3");
+        setStatus("MP3 downloaded: " + fileName + "-edited.mp3" +
+          (music ? " (background music included)" : ""), "ok");
+      } catch (e) {
+        download(encodeWav(exportChans()), fileName + "-edited.wav");
+        setStatus("MP3 making failed, so a WAV file was downloaded instead.", "err");
+      }
+      btn.disabled = false;
+    }, 40);
+  });
+})();
+<\/script>
+</body>
+</html>
+</script>
+
 <script type="text/plain" id="src-audio"><!doctype html>
 <html lang="en">
 <head>
@@ -8363,6 +10745,26 @@
     .export-video-btn{min-height:56px;padding:10px 14px;font-size:13.5px}
   }
 
+  /* Export settings: resolution + format, chosen before exporting,
+     directly above the big export button. */
+  .export-settings{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+  .export-settings[hidden]{display:none}
+  .export-settings-title{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .export-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .export-settings-grid label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+  .export-settings select{width:100%;min-height:48px;background:var(--panel3);border:1px solid var(--line2);border-radius:10px;color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:0 10px;cursor:pointer}
+  .export-settings select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  .export-settings select:disabled{opacity:.45;cursor:not-allowed}
+  .export-note{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .export-note.warn{color:#fcd34d;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);border-radius:10px;padding:9px 11px}
+  .export-fallback{margin-top:10px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:10px;padding:11px}
+  .export-fallback[hidden]{display:none}
+  .export-fallback p{margin:0 0 10px;font-size:13px;line-height:1.55;color:#fde68a}
+  .export-fallback-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .export-fallback-btns button{flex:1;min-width:130px;border-radius:10px;padding:0 14px;font-size:12.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+  #exportFallbackBtn{background:var(--accent);border:1px solid var(--accent);color:#ffffff}
+  #exportFallbackCancel{background:transparent;border:1px solid var(--line2);color:var(--muted)}
+
   /* Exporting screen over the video frame: moving light, a spinning
      ring, animated dots and a live percentage, so it never looks
      like a plain frozen screen while the export renders. */
@@ -8492,6 +10894,33 @@
 
     <aside class="side" id="sidePanel" hidden>
       <section>
+        <div class="export-settings" id="exportSettings" hidden>
+          <div class="export-settings-title">Export Settings</div>
+          <div class="export-settings-grid">
+            <label for="exportRes">Resolution
+              <select id="exportRes">
+                <option value="original">Original</option>
+                <option value="1080" selected>1080p Full HD</option>
+                <option value="720">720p HD</option>
+                <option value="480">480p</option>
+              </select>
+            </label>
+            <label for="exportFormat">Format
+              <select id="exportFormat">
+                <option value="mp4" selected>MP4</option>
+                <option value="webm">WebM</option>
+              </select>
+            </label>
+          </div>
+          <p class="export-note" id="exportNote" role="status"></p>
+          <div class="export-fallback" id="exportFallback" hidden>
+            <p id="exportFallbackMsg"></p>
+            <div class="export-fallback-btns">
+              <button id="exportFallbackBtn" type="button">Export as WebM instead</button>
+              <button id="exportFallbackCancel" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
         <button class="export-video-btn" id="exportVideoBtn" type="button" hidden disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
           <span>Export Video With Captions</span>
@@ -8717,6 +11146,7 @@ function updateStatus(){
   var btn=$("exportVideoBtn");
   btn.hidden=!imported;
   btn.disabled=!(imported&&!!videoURL&&captions.length>0&&!exporting&&!exportStarting);
+  updateExportSettingsUI();
 }
 function updateImportUI(){
   $("videoFileLabel").textContent=pendingVideo?pendingVideo.name:"No video chosen yet";
@@ -8814,7 +11244,7 @@ function fitPlayer(){
   sizeCaption();
 }
 video.addEventListener("loadedmetadata",function(){
-  fitPlayer(); refreshCaption(true);
+  fitPlayer(); refreshCaption(true); updateExportSettingsUI();
 });
 video.addEventListener("error",function(){
   if(videoURL)toast("This video format could not be opened in the browser. MP4 or WebM works best.");
@@ -9095,6 +11525,114 @@ function drawCaption(ctx,W,H,t){
 }
 
 /* ---------------- export ---------------- */
+/* Export settings: the user picks the resolution and the format
+   (MP4 by default, or WebM) before exporting. The choice is
+   remembered on this device. MP4 recording depends on the browser,
+   so support is checked honestly: if this browser cannot record the
+   chosen format, the user is told on screen and offered the other
+   format — a WebM file is never silently renamed to .mp4. */
+var EXPORT_PREF_KEY="myToolsDashboard.videoCaptionExport.v1";
+function exportChoice(){
+  return {res:$("exportRes").value, format:$("exportFormat").value};
+}
+function saveExportChoice(){
+  try{window.localStorage.setItem(EXPORT_PREF_KEY,JSON.stringify(exportChoice()));}catch(e){}
+}
+function restoreExportChoice(){
+  try{
+    var saved=JSON.parse(window.localStorage.getItem(EXPORT_PREF_KEY)||"null");
+    if(!saved)return;
+    if(["original","1080","720","480"].indexOf(saved.res)>-1)$("exportRes").value=saved.res;
+    if(["mp4","webm"].indexOf(saved.format)>-1)$("exportFormat").value=saved.format;
+  }catch(e){}
+}
+function mimeCandidates(format){
+  if(format==="mp4")return [
+    'video/mp4;codecs="avc1.640033,mp4a.40.2"',
+    'video/mp4;codecs="avc1.640028,mp4a.40.2"',
+    'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+    'video/mp4;codecs="avc1.640028"',
+    "video/mp4;codecs=avc1",
+    "video/mp4"
+  ];
+  /* VP8 before VP9 for WebM: VP9 realtime encoding is far heavier
+     on a phone and was a likely cause of stuttering exports. */
+  return ["video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/webm"];
+}
+function pickMimeFor(format){
+  if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return "";
+  var types=mimeCandidates(format);
+  for(var i=0;i<types.length;i++){
+    try{ if(MediaRecorder.isTypeSupported(types[i]))return types[i]; }catch(e){}
+  }
+  return "";
+}
+function formatName(format){return format==="mp4"?"MP4":"WebM";}
+/* Output frame size for the chosen resolution. 1080p/720p/480p mean
+   that many pixels on the short side, so a portrait video exports
+   1080x1920 at 1080p and a landscape one 1920x1080. The aspect ratio
+   is always kept, the video is never enlarged past its original
+   size, and both sides are even numbers, which MP4 requires.
+   Captions are drawn on this same canvas, so they scale with it. */
+function exportSize(vw,vh,res){
+  vw=vw||1280; vh=vh||720;
+  var scale;
+  if(res==="original")scale=Math.min(1,3840/Math.max(vw,vh));
+  else scale=Math.min(1,parseInt(res,10)/Math.min(vw,vh));
+  return {
+    w:Math.max(2,Math.round(vw*scale/2)*2),
+    h:Math.max(2,Math.round(vh*scale/2)*2)
+  };
+}
+function updateExportSettingsUI(){
+  var box=$("exportSettings");
+  if(!box)return;
+  box.hidden=!imported;
+  var busy=!!(exporting||exportStarting);
+  $("exportRes").disabled=busy;
+  $("exportFormat").disabled=busy;
+  var choice=exportChoice(), note=$("exportNote");
+  if(!window.MediaRecorder){
+    note.textContent="Video export is not supported in this browser. Try Chrome or Edge.";
+    note.className="export-note warn";
+    return;
+  }
+  if(!pickMimeFor(choice.format)){
+    var other=choice.format==="mp4"?"webm":"mp4";
+    note.textContent=formatName(choice.format)+" recording is not supported in this browser, so it cannot export "+
+      formatName(choice.format)+" here. Press EXPORT VIDEO WITH CAPTIONS and you can choose "+
+      formatName(other)+" instead — the file will honestly be "+formatName(other)+
+      ", never just renamed to ."+choice.format+".";
+    note.className="export-note warn";
+    return;
+  }
+  var size=(video.videoWidth&&video.videoHeight)
+    ? exportSize(video.videoWidth,video.videoHeight,choice.res) : null;
+  note.textContent="Output: "+(size?size.w+" × "+size.h+" · ":"")+formatName(choice.format)+
+    (size&&choice.res!=="original"&&Math.min(size.w,size.h)<parseInt(choice.res,10)
+      ? " (your video is smaller than "+choice.res+"p, so it is not enlarged)" : "");
+  note.className="export-note";
+}
+$("exportRes").addEventListener("change",function(){
+  saveExportChoice(); $("exportFallback").hidden=true; updateExportSettingsUI();
+});
+$("exportFormat").addEventListener("change",function(){
+  saveExportChoice(); $("exportFallback").hidden=true; updateExportSettingsUI();
+});
+var pendingFallbackFormat=null;
+$("exportFallbackBtn").addEventListener("click",function(){
+  if(!pendingFallbackFormat)return;
+  $("exportFormat").value=pendingFallbackFormat;
+  pendingFallbackFormat=null;
+  $("exportFallback").hidden=true;
+  saveExportChoice(); updateExportSettingsUI();
+  requestExport();
+});
+$("exportFallbackCancel").addEventListener("click",function(){
+  pendingFallbackFormat=null;
+  $("exportFallback").hidden=true;
+});
+
 var recorder=null, exportCancelled=false, exportRAF=null;
 $("exportVideoBtn").addEventListener("click",requestExport);
 $("cancelExportBtn").addEventListener("click",function(){
@@ -9108,38 +11646,59 @@ function requestExport(){
      video never keeps auto-playing in the background. The export
      itself then renders silently behind the export screen. */
   video.pause();
+  if(!window.MediaRecorder){toast("Export is not supported in this browser. Try Chrome or Edge.");updateStatus();return;}
+  var choice=exportChoice();
+  if(!pickMimeFor(choice.format)){
+    /* Chosen format cannot be recorded in this browser: say so
+       plainly and offer the other format instead of faking it. */
+    var other=choice.format==="mp4"?"webm":"mp4";
+    if(!pickMimeFor(other)){
+      toast("This browser cannot record MP4 or WebM video. Try Chrome or Edge.");
+      updateStatus(); return;
+    }
+    pendingFallbackFormat=other;
+    $("exportFallbackMsg").textContent=formatName(choice.format)+
+      " recording is not supported in this browser, so this export cannot be "+
+      formatName(choice.format)+". Export as "+formatName(other)+" instead?";
+    $("exportFallbackBtn").textContent="Export as "+formatName(other)+" instead";
+    $("exportFallback").hidden=false;
+    updateExportSettingsUI();
+    try{$("exportFallback").scrollIntoView({block:"nearest"});}catch(e){}
+    return;
+  }
+  $("exportFallback").hidden=true;
   exportStarting=true; updateStatus();
-  if(!window.MediaRecorder){exportStarting=false;updateStatus();toast("Export is not supported in this browser. Try Chrome or Edge.");return;}
   var loads=['700 40px "Hind Siliguri"','800 40px "Baloo Da 2"','700 40px "Noto Serif Bengali"'];
-  var go=function(){exportStarting=false;startExport();};
+  var go=function(){exportStarting=false;startExport(choice);};
   Promise.all(loads.map(function(f){return document.fonts.load(f).catch(function(){})}))
     .then(go).catch(go);
 }
-function pickMime(){
-  var types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"];
-  for(var i=0;i<types.length;i++){
-    if(MediaRecorder.isTypeSupported(types[i]))return types[i];
+function startExport(choice){
+  choice=choice||exportChoice();
+  var mime=pickMimeFor(choice.format);
+  if(!mime){
+    toast(formatName(choice.format)+" recording is not supported in this browser.");
+    updateStatus(); return;
   }
-  return "";
-}
-function startExport(){
   exporting=true; exportCancelled=false;
   updateStatus();
   var overlay=$("exportOverlay"), bar=$("exportBar"), times=$("exportTimes");
+  var vw=video.videoWidth||1280, vh=video.videoHeight||720;
+  var size=exportSize(vw,vh,choice.res);
+  var W=size.w, H=size.h;
   $("exportTitle").textContent="Exporting your video";
   $("exportPct").textContent="0%";
   overlay.classList.remove("done");
-  $("exportMsg").textContent="The preview is paused. Keep this tab open and in front while the export renders silently in the background — it runs in real time, so a 19-minute video takes about 19 minutes.";
+  $("exportMsg").textContent="Exporting "+W+" × "+H+" "+formatName(choice.format)+
+    ". The preview is paused. Keep this tab open and in front while the export renders silently in the background — it runs in real time, so a 19-minute video takes about 19 minutes.";
   $("doneLink").style.display="none"; $("doneLink").innerHTML="";
   $("cancelExportBtn").style.display="";
   overlay.classList.add("on");
   bar.style.width="0%";
-
-  var vw=video.videoWidth||1280, vh=video.videoHeight||720;
-  var scale=Math.min(1,1920/Math.max(vw,vh));
-  var W=Math.round(vw*scale/2)*2, H=Math.round(vh*scale/2)*2;
   var canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
-  var ctx=canvas.getContext("2d");
+  /* Opaque canvas: the video fills every pixel, and alpha:false
+     lets the browser composite and encode it more cheaply. */
+  var ctx=canvas.getContext("2d",{alpha:false});
 
   var stream=canvas.captureStream(30);
   /* Original audio, captured silently: the sound is routed only into
@@ -9181,16 +11740,26 @@ function startExport(){
     }catch(e){}
   }
 
-  var mime=pickMime();
-  var bitrate=W*H>=1920*1080?12000000:(W*H>=1280*720?8000000:5000000);
+  /* Sensible realtime bitrates per resolution: the old 12 Mbps at
+     1080p could overload a phone encoder and drop frames. */
+  var pixels=W*H;
+  var bitrate=pixels>=3840*2160?16000000:(pixels>=1920*1080?8000000:(pixels>=1280*720?5000000:(pixels>=854*480?2500000:1500000)));
   var chunks=[];
   try{
-    recorder=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate,audioBitsPerSecond:192000});
+    recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:bitrate,audioBitsPerSecond:192000});
   }catch(e){
     recorder=new MediaRecorder(stream);
   }
   recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
-  recorder.onstop=function(){finishExport(chunks,mime);};
+  recorder.onerror=function(){
+    toast("Export stopped — the recorder hit an error. Try 720p, or the other format.");
+    if(recorder.state!=="inactive")recorder.stop();
+  };
+  /* The finished file's format and extension come from what the
+     recorder actually produced, never just from the menu choice. */
+  recorder.onstop=function(){
+    finishExport(chunks,recorder.mimeType||mime,{w:W,h:H,format:choice.format,res:choice.res});
+  };
 
   var wasMuted=video.muted, prevRate=video.playbackRate;
   video.muted=false; video.playbackRate=1; video.controls=false;
@@ -9198,17 +11767,59 @@ function startExport(){
   video.currentTime=0;
 
   var startedAt=Date.now();
-  function draw(){
+  /* Smooth-export frame loop. The old loop redrew everything on
+     every display refresh (60-120 times a second): full-frame
+     video, caption text layout with measureText, and shadowBlur
+     painting, plus DOM progress updates — far more work than the
+     30 fps recording needs, so the phone dropped frames and the
+     exported video stuttered. Now:
+       - drawing is paced to a fixed 30 fps, matching captureStream(30);
+       - the caption is painted once onto its own transparent canvas
+         and reused until the caption (or karaoke word, style, or
+         adjust settings) actually changes — per frame it is just
+         two drawImage calls;
+       - progress text/bar update 4 times a second, not every frame. */
+  var capCanvas=document.createElement("canvas");
+  capCanvas.width=W; capCanvas.height=H;
+  var capCtx=capCanvas.getContext("2d");
+  var capKey=null;
+  function captionKey(t){
+    var idx=captionAt(t);
+    if(idx<0)return "-1";
+    var st=settings(), active="";
+    if(preset.karaoke){
+      var c=captions[idx];
+      var n=c.text.replace(/\n/g," ").split(/\s+/).filter(Boolean).length;
+      active=Math.min(n-1,Math.floor((t-c.start)/Math.max(.01,c.end-c.start)*n));
+    }
+    return [idx,active,preset.id,st.size,st.pos,st.posX,st.align,
+      st.width,st.lineH,st.bgAlpha,st.pad,st.outline].join("|");
+  }
+  var FRAME_MS=1000/30, lastDraw=0, lastDom=0;
+  function draw(now){
     if(!exporting)return;
-    ctx.drawImage(video,0,0,W,H);
-    drawCaption(ctx,W,H,video.currentTime);
-    var d=video.duration||0, t=video.currentTime;
-    var pct=d?Math.min(100,t/d*100):0;
-    bar.style.width=pct+"%";
-    $("exportPct").textContent=Math.floor(pct)+"%";
-    times.textContent=fmt(t)+" / "+fmt(d)+"  ·  elapsed "+fmt((Date.now()-startedAt)/1000);
-    if(video.ended){ if(recorder.state!=="inactive")recorder.stop(); return; }
     exportRAF=requestAnimationFrame(draw);
+    if(video.ended){ if(recorder.state!=="inactive")recorder.stop(); return; }
+    now=now||performance.now();
+    if(now-lastDraw<FRAME_MS-2)return;
+    lastDraw=now-((now-lastDraw)%FRAME_MS);
+    var t=video.currentTime;
+    ctx.drawImage(video,0,0,W,H);
+    var key=captionKey(t);
+    if(key!==capKey){
+      capKey=key;
+      capCtx.clearRect(0,0,W,H);
+      drawCaption(capCtx,W,H,t);
+    }
+    ctx.drawImage(capCanvas,0,0);
+    if(now-lastDom>=250){
+      lastDom=now;
+      var d=video.duration||0;
+      var pct=d?Math.min(100,t/d*100):0;
+      bar.style.width=pct+"%";
+      $("exportPct").textContent=Math.floor(pct)+"%";
+      times.textContent=fmt(t)+" / "+fmt(d)+"  ·  elapsed "+fmt((Date.now()-startedAt)/1000);
+    }
   }
   function begin(){
     var go=function(){
@@ -9241,7 +11852,7 @@ function startExport(){
     }
   };
 }
-function finishExport(chunks,mime){
+function finishExport(chunks,mime,meta){
   exporting=false;
   if(exportRAF)cancelAnimationFrame(exportRAF);
   if(video._exportRestore)video._exportRestore();
@@ -9253,13 +11864,17 @@ function finishExport(chunks,mime){
     updateStatus(); refreshCaption(true);
     return;
   }
-  var type=(mime&&mime.indexOf("mp4")>-1)?"video/mp4":"video/webm";
-  var ext=type==="video/mp4"?"mp4":"webm";
+  var actual=(mime||"").toLowerCase();
+  var ext=actual.indexOf("mp4")>-1?"mp4"
+    :(actual.indexOf("quicktime")>-1?"mov"
+    :(actual.indexOf("webm")>-1?"webm":((meta&&meta.format)||"webm")));
+  var type=ext==="mp4"?"video/mp4":(ext==="mov"?"video/quicktime":"video/webm");
   var blob=new Blob(chunks,{type:type});
   var base=(videoName||"video").replace(/\.[^.]+$/,"");
   var url=URL.createObjectURL(blob);
   $("exportTitle").textContent="Export finished";
-  $("exportMsg").textContent="Your captioned video is ready ("+(blob.size/1048576).toFixed(1)+" MB, "+ext.toUpperCase()+"). "+
+  $("exportMsg").textContent="Your captioned video is ready ("+(blob.size/1048576).toFixed(1)+" MB, "+
+    ext.toUpperCase()+(meta?", "+meta.w+" × "+meta.h:"")+"). "+
     (ext==="webm"?"YouTube accepts WebM for direct upload.":"");
   overlay.classList.add("done");
   $("exportPct").textContent="100%";
@@ -9269,7 +11884,7 @@ function finishExport(chunks,mime){
   var dl=$("doneLink");
   dl.innerHTML="";
   var a=document.createElement("a");
-  a.href=url; a.download=base+"-captioned."+ext;
+  a.href=url; a.download=base+"-captioned"+(meta?"-"+meta.w+"x"+meta.h:"")+"."+ext;
   a.textContent="Download captioned video";
   dl.appendChild(a);
   var close=document.createElement("button");
@@ -9282,6 +11897,7 @@ function finishExport(chunks,mime){
   updateStatus(); refreshCaption(true);
 }
 
+restoreExportChoice();
 updateStatus();
 })();
 <\/script>
@@ -9298,6 +11914,7 @@ updateStatus();
   var ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/></svg>',
     script: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>',
+    voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10v4M7.5 6.5v11M11.5 3.5v17M15.5 8v8M19.5 10.5v3"/></svg>',
     audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5h3l4.5 4v-13L6.5 9.5h-3z"/><path d="M14.5 9.3a4 4 0 0 1 0 5.4M17.2 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>',
     srt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 11h5M9 14.5h3.2"/><circle cx="16.2" cy="17.2" r="4.1" fill="#0d1424"/><path d="M16.2 14.9v2.3l1.6 1"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/><path d="M6 16.8h4M13.5 16.8H18"/></svg>',
@@ -9317,6 +11934,17 @@ updateStatus();
       icon: "script",
       accent: "#38bdf8",
       sourceId: "src-script"
+    },
+    {
+      id: "voice",
+      name: "Voice Editor",
+      tagline: "",
+      desc: "Open a voice recording or record from the microphone, cut out parts, reduce noise, remove silence, fix volume, speed and pitch, then download MP3.",
+      chips: ["Cut & clean voice", "Downloads MP3"],
+      keywords: "voice editor audio edit audacity cut trim delete noise silence fade volume normalize speed pitch bass treble record microphone mp3 wav",
+      icon: "voice",
+      accent: "#38bdf8",
+      sourceId: "src-voice"
     },
     {
       id: "audio",
@@ -9344,9 +11972,9 @@ updateStatus();
       id: "video",
       name: "Video Caption",
       tagline: "Burn styled captions into your video",
-      desc: "Import a video and its SRT file, pick from 20 caption styles, adjust the position and look, then export the finished video with captions burned in.",
-      chips: ["Video + SRT file", "20 caption styles", "Exports WebM video"],
-      keywords: "video caption captions burn styles style export webm premiere subtitle",
+      desc: "Import a video and its SRT file, pick from 20 caption styles, adjust the position and look, choose the export resolution and format (MP4 or WebM), then export the finished video with captions burned in.",
+      chips: ["Video + SRT file", "20 caption styles", "MP4 / WebM export"],
+      keywords: "video caption captions burn styles style export mp4 webm resolution 1080p 720p 480p premiere subtitle",
       icon: "video",
       accent: "#38bdf8",
       sourceId: "src-video"
@@ -9712,7 +12340,7 @@ updateStatus();
        CAPTIONS button lives inside that tool, at the top of its side
        panel above the caption styles, and only appears after files
        are imported. */
-    $("toolBarSub").hidden = tool.id === "script" || tool.id === "video" || tool.id === "srt";
+    $("toolBarSub").hidden = tool.id === "script" || tool.id === "video" || tool.id === "srt" || tool.id === "voice";
   }
 
   /* A full-screen popup — Text to Speech VOICE & MODEL / VOICE
