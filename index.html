@@ -688,6 +688,65 @@
   textarea::placeholder{color:#5d6f8f}
   textarea:focus{outline:none}
 
+  /* Voice to text, pinned to the bottom-right corner inside the
+     script box: language choice plus the mic button. Spoken words
+     type themselves into the script at the cursor. */
+  .script-body{position:relative;flex:1;min-height:0;display:flex}
+  .script-body textarea{padding-bottom:78px}
+  .vt-bar{
+    position:absolute;right:14px;bottom:14px;z-index:2;
+    display:flex;align-items:center;gap:8px;max-width:calc(100% - 28px);
+  }
+  .vt-lang{
+    height:44px;padding:0 10px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(56,189,248,.55);background:rgba(13,20,36,.92);
+    color:#d6ecff;font-size:13px;font-weight:700;
+  }
+  .vt-lang:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  /* Round call-style mic button in the brand colour; it turns
+     red and pulses while it is listening. */
+  .vt-btn{
+    position:relative;display:grid;place-items:center;flex:none;
+    width:54px;height:54px;padding:0;border-radius:50%;
+    border:1px solid rgba(56,189,248,.65);
+    background:linear-gradient(160deg,#2f7bff,#1d5fd6);color:#fff;
+    box-shadow:0 10px 26px rgba(47,123,255,.45);
+  }
+  .vt-btn:hover{background:linear-gradient(160deg,#4a8bff,#2f7bff)}
+  .vt-btn svg{width:25px;height:25px}
+  .vt-sr{
+    position:absolute;width:1px;height:1px;overflow:hidden;
+    clip:rect(0 0 0 0);white-space:nowrap;
+  }
+  .vt-btn .vt-dot{
+    position:absolute;top:3px;right:3px;width:11px;height:11px;
+    border-radius:50%;background:#fff;border:2px solid #dc2626;display:none;
+  }
+  .vt-btn.listening{
+    background:linear-gradient(160deg,#ef4444,#b91c1c);
+    border-color:rgba(248,113,113,.85);
+    box-shadow:0 10px 26px rgba(220,38,38,.5);
+    animation:vt-ring 1.2s ease-in-out infinite;
+  }
+  .vt-btn.listening .vt-dot{display:block}
+  @keyframes vt-ring{
+    0%,100%{box-shadow:0 10px 26px rgba(220,38,38,.5),0 0 0 0 rgba(239,68,68,.45)}
+    50%{box-shadow:0 10px 26px rgba(220,38,38,.5),0 0 0 12px rgba(239,68,68,0)}
+  }
+  @media (prefers-reduced-motion:reduce){.vt-btn.listening{animation:none}}
+  /* Words being heard right now, shown just above the button
+     before they settle into the script. */
+  .vt-live{
+    position:absolute;right:14px;bottom:80px;z-index:2;max-width:min(480px,calc(100% - 28px));
+    padding:9px 13px;border-radius:11px;font-size:14.5px;line-height:1.5;
+    background:rgba(13,20,36,.94);border:1px solid rgba(56,189,248,.45);color:#d6ecff;
+    box-shadow:0 10px 26px rgba(0,0,0,.4);overflow-wrap:break-word;
+  }
+  .vt-live.error{
+    border-color:rgba(248,113,113,.75);color:#fecaca;
+    background:rgba(42,13,18,.96);
+  }
+
   /* Buttons on the right, DOWNLOAD TXT at the top, aligned with
      the top of the script box */
   .side-col{
@@ -714,12 +773,12 @@
   }
   .side-btn.brand:hover{background:rgba(47,123,255,.24);color:#fff}
   .side-btn.brand svg{color:var(--accent2)}
-  .side-btn.send{
+  .side-btn.teleprompter{
     background:rgba(47,123,255,.14);border-color:rgba(56,189,248,.55);color:#d6ecff;
     min-height:50px;text-align:center;line-height:1.35;
   }
-  .side-btn.send:hover{background:rgba(47,123,255,.24);color:#fff}
-  .side-btn.send svg{color:var(--accent2)}
+  .side-btn.teleprompter:hover{background:rgba(47,123,255,.24);color:#fff}
+  .side-btn.teleprompter svg{color:var(--accent2)}
   .status{
     margin:auto 0 0;padding:11px 13px;border-radius:11px;flex:none;
     background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.22);
@@ -728,12 +787,105 @@
   .status:empty{display:none}
   .status.ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.30);color:#a7e8cd}
 
+
+  /* ---------- Teleprompter ----------
+     TELEPROMPTER turns the script into small reading chunks in
+     large type that scroll slowly upward, the whole text open
+     and visible above and below — no centre focus box, no
+     dimming — so the user can read it aloud for a voiceover
+     or practise.
+     Inside the dashboard it takes over the WHOLE monitor like the
+     Text to Speech popups: the dashboard blurs everything behind
+     (header, left menu, tool area) and lifts this frame across
+     the full screen, so here the page goes transparent and hides,
+     leaving only the teleprompter panel sharp in the centre.
+     Opened on its own, the overlay keeps its own blur instead. */
+  [hidden]{display:none !important}
+  .tp-overlay{
+    position:fixed;inset:0;z-index:60;display:grid;place-items:center;
+    padding:22px;background:rgba(3,6,14,.66);
+    -webkit-backdrop-filter:blur(14px) saturate(.85);
+    backdrop-filter:blur(14px) saturate(.85);
+  }
+  html.popup-fullscreen,body.popup-fullscreen{background:transparent}
+  body.popup-fullscreen .wrap{visibility:hidden}
+  body.popup-fullscreen .tp-overlay{
+    background:transparent;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .tp-panel{
+    width:min(1020px,100%);height:min(92dvh,860px);
+    display:flex;flex-direction:column;overflow:hidden;
+    background:linear-gradient(165deg,#0d1526,#080e1b);
+    border:1px solid rgba(56,189,248,.55);border-radius:20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);
+    animation:tp-in .18s ease;
+  }
+  @keyframes tp-in{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.tp-panel{animation:none}.tp-line{transition:none}}
+  .tp-head{
+    flex:none;display:flex;align-items:center;gap:14px;
+    padding:14px 18px 12px;border-bottom:1px solid var(--line);
+  }
+  .tp-title{margin:0;font-size:17px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+  .tp-progress-text{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tp-close{
+    flex:none;width:44px;height:44px;border-radius:11px;padding:0;
+    border:1px solid rgba(56,189,248,.55);background:rgba(47,123,255,.14);
+    color:#d6ecff;font-size:17px;line-height:1;
+  }
+  .tp-close:hover{background:rgba(47,123,255,.24);color:#fff}
+  .tp-stage{flex:1;min-height:0;position:relative}
+  /* No centre focus box and no fading: every line stays fully
+     visible, above and below, while the text moves slowly up. */
+  .tp-scroll{
+    position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#2a3a5c transparent;
+  }
+  .tp-inner{max-width:820px;margin:0 auto;padding-left:32px;padding-right:32px}
+  .tp-line{
+    font-size:var(--tp-size,40px);line-height:1.55;font-weight:650;
+    text-align:center;color:#f3f6fc;opacity:1;background:transparent;
+    padding:.28em .5em;overflow-wrap:break-word;
+  }
+  .tp-line.para-start{margin-top:.85em}
+  .tp-progress{flex:none;height:5px;background:#141f36}
+  .tp-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .tp-controls{
+    flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:9px;padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    border-top:1px solid var(--line);background:rgba(10,16,31,.75);
+  }
+  .tp-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:50px;padding:0 17px;border-radius:12px;
+    border:1px solid rgba(56,189,248,.55);background:rgba(47,123,255,.14);
+    color:#d6ecff;font-size:13px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .tp-btn:hover{background:rgba(47,123,255,.24);color:#fff}
+  .tp-btn svg{width:17px;height:17px;flex:none}
+  .tp-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:138px}
+  .tp-btn.play:hover{background:#4a8bff}
+  .tp-group{display:inline-flex;align-items:center;gap:6px}
+  .tp-group-label{font-size:11.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:0 2px}
+  .tp-step{width:50px;padding:0;font-size:19px}
+  .tp-value{min-width:30px;text-align:center;font-size:15px;font-weight:800;color:var(--accent2);font-variant-numeric:tabular-nums}
+
   @media (max-width:720px){
     .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:11px;padding:12px}
+    .tp-overlay{padding:10px}
+    .tp-panel{height:calc(100dvh - 20px);border-radius:16px}
+    .tp-inner{padding-left:20px;padding-right:20px}
+    .vt-bar{right:10px;bottom:10px}
+    .vt-live{right:10px;bottom:76px}
+    .tp-btn{padding:0 13px;min-height:48px}
+    .tp-btn.play{min-width:122px}
+    .tp-step{width:48px;padding:0}
     .side-col{padding-top:0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
     .side-btn{min-height:46px;padding:0 10px;font-size:12.5px}
     .side-btn.download,.side-btn.tags{min-height:50px}
-    .side-btn.send{grid-column:1 / -1;min-height:50px}
+    .side-btn.teleprompter{grid-column:1 / -1;min-height:50px}
     .status{grid-column:1 / -1}
     .status{margin-top:0}
     .editor-col{padding-bottom:26px}
@@ -780,8 +932,24 @@
         </button>
         <span class="text-count" id="textCount" title="Characters and words in the box"><b>0</b> characters &middot; <b>0</b> words</span>
       </div>
-      <textarea id="scriptBox" aria-label="Your script"
-        placeholder="Paste your full script here..."></textarea>
+      <div class="script-body">
+        <textarea id="scriptBox" aria-label="Your script"
+          placeholder="Paste your full script here..."></textarea>
+        <div class="vt-live" id="vtLive" hidden aria-live="polite"></div>
+        <div class="vt-bar">
+          <select class="vt-lang" id="vtLang" aria-label="Voice to text language">
+            <option value="bn-BD" selected>বাংলা</option>
+            <option value="en-US">English</option>
+          </select>
+          <button class="vt-btn" id="vtBtn" type="button" aria-pressed="false"
+            aria-label="Voice to text: speak and it types into your script"
+            title="Voice to text — speak and it types into your script">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+            <span class="vt-dot" aria-hidden="true"></span>
+            <span class="vt-sr" id="vtLabel">Voice to text</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -802,11 +970,52 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       Copy script
     </button>
-    <button class="side-btn send" id="sendToSpeechBtn" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4.5v-13L7 10H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18.2 7a7.6 7.6 0 0 1 0 10"/></svg>
-      Send to Text to Speech
+    <button class="side-btn teleprompter" id="teleprompterBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8.5h10M7 12h6.5"/><path d="m10.5 20.5 1.5-3.5 1.5 3.5M8.5 20.5h7"/></svg>
+      Teleprompter
     </button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- Teleprompter: the script split into small reading chunks,
+     large type, slowly scrolling up, full text visible. -->
+<div class="tp-overlay" id="tpOverlay" hidden>
+  <div class="tp-panel" role="dialog" aria-modal="true" aria-label="Teleprompter">
+    <div class="tp-head">
+      <h2 class="tp-title">Teleprompter</h2>
+      <span class="tp-progress-text" id="tpProgressText"></span>
+      <button class="tp-close" id="tpCloseBtn" type="button" aria-label="Close teleprompter and go back to the editor">&#10005;</button>
+    </div>
+    <div class="tp-stage" id="tpStage">
+      <div class="tp-scroll" id="tpScroll" tabindex="0" aria-label="Teleprompter script. Press space to play or pause.">
+        <div class="tp-inner" id="tpInner"></div>
+      </div>
+    </div>
+    <div class="tp-progress" aria-hidden="true"><div class="tp-progress-bar" id="tpProgressBar"></div></div>
+    <div class="tp-controls">
+      <button class="tp-btn play" id="tpPlayBtn" type="button" aria-label="Play or pause auto-scroll">
+        <svg id="tpPlayIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <span id="tpPlayLabel">Play</span>
+      </button>
+      <button class="tp-btn" id="tpRestartBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>
+        Restart
+      </button>
+      <span class="tp-group" role="group" aria-label="Scroll speed">
+        <span class="tp-group-label">Speed</span>
+        <button class="tp-btn tp-step" id="tpSpeedDown" type="button" aria-label="Slower">&minus;</button>
+        <span class="tp-value" id="tpSpeedValue">4</span>
+        <button class="tp-btn tp-step" id="tpSpeedUp" type="button" aria-label="Faster">+</button>
+      </span>
+      <span class="tp-group" role="group" aria-label="Text size">
+        <span class="tp-group-label">Text</span>
+        <button class="tp-btn tp-step" id="tpFontDown" type="button" aria-label="Smaller text">A&minus;</button>
+        <span class="tp-value" id="tpFontValue">40</span>
+        <button class="tp-btn tp-step" id="tpFontUp" type="button" aria-label="Bigger text">A+</button>
+      </span>
+      <button class="tp-btn" id="tpBackBtn" type="button">Back to editor</button>
+    </div>
   </div>
 </div>
 
@@ -1745,19 +1954,570 @@
     }
   });
 
-  /* Send the whole script, tags included, straight into the Text
-     to Speech tool and open it there. The dashboard parent receives
-     the text, opens Text to Speech fresh, and hands the text over
-     once that tool has loaded, so the normal reset-on-open does not
-     wipe it. */
-  document.getElementById("sendToSpeechBtn").addEventListener("click", function () {
-    if (needScript()) return;
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage(
-        { type: "my-tools:send-to-text-to-speech", text: box.value }, "*");
-    } else {
-      setStatus("Open this from My Tools Dashboard to send the script to Text to Speech.", false);
+  /* ---------- Voice to text ----------
+     VOICE TO TEXT sits inside the bottom-right corner of the
+     script box. Press the round mic button, speak in Bengali or
+     English (language selector beside the mic), and the words
+     type themselves into the script exactly where the cursor is
+     — in the middle of an existing script too. Words appear in
+     the box live while they are being heard (interim results are
+     written provisionally at the cursor and replaced as the
+     recogniser refines them), then settle as final text and the
+     cursor moves after them, keeping whatever was after the
+     cursor untouched. It keeps listening — restarting itself
+     after pauses — until the button is pressed again.
+     It uses the browser's own speech recognition, so it works
+     best in Chrome, needs microphone permission (the dashboard
+     delegates it to this tool's frame), and in Chrome may need
+     an internet connection. If anything blocks it, the exact
+     reason is shown in a bubble right above the mic button.
+     The counter and undo history update exactly as if typed. */
+  var vtBtn = document.getElementById("vtBtn");
+  var vtLabel = document.getElementById("vtLabel");
+  var vtLang = document.getElementById("vtLang");
+  var vtLive = document.getElementById("vtLive");
+  var VtRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var vtRec = null;
+  var vtWant = false;      /* user wants it listening */
+  var vtOn = false;        /* recogniser is actually running */
+  var vtFatal = false;     /* error that restarting cannot fix */
+  var vtAnchor = 0;        /* where the next words go in */
+  var vtSelEnd = 0;        /* selected text the first words replace */
+  var vtProvEnd = -1;      /* end of live interim words in the box, -1 = none */
+  var vtCtxBefore = "";    /* characters around the insertion point, */
+  var vtCtxAfter = "";     /* captured when a phrase starts */
+  var vtBoxTouched = false;
+  var vtEmptyEnds = 0;     /* sessions that ended with no words heard */
+  var vtLaunchFails = 0;
+  var vtErrorShown = false;
+  var vtRestartTimer = null;
+
+  box.addEventListener("focus", function () { vtBoxTouched = true; });
+
+  /* If the user clicks elsewhere in the script or types by hand
+     while listening, dictation follows the cursor to the new
+     spot. Our own insertions use setRangeText, which fires no
+     input event, so they never trigger this. */
+  function vtFollowCursor() {
+    if (!vtWant) return;
+    var start = box.selectionStart, end = box.selectionEnd;
+    if (start == null) return;
+    if (vtProvEnd >= 0 && start === vtProvEnd && end === vtProvEnd) return;
+    vtCommitProvisional();
+    vtAnchor = start;
+    vtSelEnd = end;
+  }
+  box.addEventListener("click", vtFollowCursor);
+  box.addEventListener("keyup", vtFollowCursor);
+  box.addEventListener("input", function () {
+    vtBoxTouched = true;
+    if (vtWant && box.selectionStart != null) {
+      vtProvEnd = -1;
+      vtAnchor = box.selectionStart;
+      vtSelEnd = box.selectionEnd;
     }
+  });
+
+  function vtShowBubble(text, isError) {
+    vtLive.textContent = text;
+    vtLive.classList.toggle("error", !!isError);
+    vtLive.hidden = !text;
+    vtErrorShown = !!isError && !!text;
+  }
+  function vtSetUI() {
+    var listening = vtWant || vtOn;
+    vtBtn.classList.toggle("listening", listening);
+    vtBtn.setAttribute("aria-pressed", listening ? "true" : "false");
+    vtBtn.setAttribute("aria-label", listening
+      ? "Listening. Press to stop voice to text"
+      : "Voice to text: speak and it types into your script");
+    vtBtn.title = listening
+      ? "Listening... press to stop"
+      : "Voice to text — speak and it types into your script";
+    vtLabel.textContent = listening ? "Listening... Stop" : "Voice to text";
+    if (!listening && !vtErrorShown) vtShowBubble("", false);
+  }
+  function vtCompose(text) {
+    /* Add a separating space only where the surrounding script
+       needs one, so dictating mid-sentence joins up cleanly. */
+    var insert = text;
+    if (vtCtxBefore && !/\s/.test(vtCtxBefore) &&
+        !/^[।.!?,;:)]/.test(insert)) insert = " " + insert;
+    if (vtCtxAfter && !/\s/.test(vtCtxAfter) &&
+        !/[\s(\[{"'“‘]$/.test(insert)) insert = insert + " ";
+    return insert;
+  }
+  function vtWrite(text, isFinal) {
+    text = String(text || "").trim();
+    if (!text) return;
+    vtAnchor = Math.max(0, Math.min(vtAnchor, box.value.length));
+    if (vtProvEnd < 0) {
+      vtSelEnd = Math.max(vtAnchor, Math.min(vtSelEnd, box.value.length));
+      vtCtxBefore = box.value.charAt(vtAnchor - 1);
+      vtCtxAfter = box.value.charAt(vtSelEnd);
+    }
+    var replaceEnd = vtProvEnd >= 0
+      ? Math.min(vtProvEnd, box.value.length) : vtSelEnd;
+    var insert = vtCompose(text);
+    box.setRangeText(insert, vtAnchor, replaceEnd, "end");
+    var cursor = vtAnchor + insert.length;
+    try { box.setSelectionRange(cursor, cursor); } catch (e) {}
+    if (cursor >= box.value.length - 1) box.scrollTop = box.scrollHeight;
+    refreshStats();
+    if (isFinal) {
+      vtAnchor = cursor;
+      vtSelEnd = cursor;
+      vtProvEnd = -1;
+      scheduleHistory();
+    } else {
+      vtProvEnd = cursor;
+    }
+  }
+  function vtCommitProvisional() {
+    /* Interim words already in the box stay as real text if the
+       recogniser ends before confirming them — nothing spoken
+       is ever lost. */
+    if (vtProvEnd < 0) return;
+    vtAnchor = Math.min(vtProvEnd, box.value.length);
+    vtSelEnd = vtAnchor;
+    vtProvEnd = -1;
+    scheduleHistory();
+  }
+  function vtLaunch() {
+    if (!vtRec || !vtWant || vtFatal) return;
+    vtRec.lang = vtLang.value;
+    try {
+      vtRec.start();
+      vtLaunchFails = 0;
+    } catch (e) {
+      /* Previous session not fully closed yet: retry shortly
+         instead of silently staying dead with a red button. */
+      vtLaunchFails++;
+      if (vtLaunchFails <= 8) {
+        clearTimeout(vtRestartTimer);
+        vtRestartTimer = setTimeout(vtLaunch, 350);
+      } else {
+        vtWant = false;
+        vtShowBubble("Voice to text could not start. Press the mic button to try again, ideally in Chrome.", true);
+        setStatus("Voice to text could not start. Press the mic button to try again, ideally in Chrome.", false);
+        vtSetUI();
+      }
+    }
+  }
+  function vtMakeRec() {
+    var rec = new VtRecognition();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () {
+      vtOn = true;
+      vtSetUI();
+      vtShowBubble("Listening... speak now in " +
+        (vtLang.value === "bn-BD" ? "Bengali" : "English") +
+        " — your words will type at the cursor. Press the mic again to stop.", false);
+      setStatus("Listening... speak now in " +
+        (vtLang.value === "bn-BD" ? "Bengali" : "English") +
+        ". Your words type into the script at the cursor.", true);
+    };
+    rec.onresult = function (event) {
+      vtEmptyEnds = 0;
+      var interim = "";
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        var result = event.results[i];
+        if (result.isFinal) vtWrite(result[0].transcript, true);
+        else interim += result[0].transcript;
+      }
+      if (interim.trim()) {
+        /* Live words go straight into the box at the cursor. */
+        vtWrite(interim, false);
+        vtShowBubble(interim.trim(), false);
+      } else if (vtWant) {
+        vtShowBubble("Listening... speak now — press the mic again to stop.", false);
+      }
+    };
+    rec.onerror = function (event) {
+      var err = event && event.error ? event.error : "";
+      if (err === "no-speech" || err === "aborted") return; /* restart in onend */
+      vtFatal = true;
+      vtWant = false;
+      vtCommitProvisional();
+      var msg;
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        msg = "Microphone permission was blocked. Allow the microphone for this site in your browser (tap the lock / site-settings icon in the address bar), then press the mic again. If you opened the dashboard inside another app, open its link directly in Chrome instead.";
+      } else if (err === "audio-capture") {
+        msg = "No microphone was found. Connect or enable a microphone, then press the mic again.";
+      } else if (err === "network") {
+        msg = "Voice to text could not reach the speech service. In Chrome it needs an internet connection — check your connection and press the mic again.";
+      } else if (err === "language-not-supported") {
+        msg = "This browser does not support that language for voice to text. Try the other language, or open this page in Chrome.";
+      } else {
+        msg = "Voice to text stopped (" + err + "). Press the mic to try again, ideally in Chrome.";
+      }
+      vtShowBubble(msg, true);
+      setStatus(msg, false);
+      vtSetUI();
+    };
+    rec.onend = function () {
+      vtOn = false;
+      vtCommitProvisional();
+      if (vtWant && !vtFatal) {
+        /* Chrome pauses recognition after silence or each phrase;
+           quietly resume so dictation keeps flowing until the
+           user presses stop. Only give up if session after
+           session ends without hearing a single word. */
+        vtEmptyEnds++;
+        if (vtEmptyEnds > 12) {
+          vtWant = false;
+          var msg = "Voice to text keeps stopping without hearing anything. Check your microphone and internet connection, then press the mic again.";
+          vtShowBubble(msg, true);
+          setStatus(msg, false);
+          vtSetUI();
+          return;
+        }
+        clearTimeout(vtRestartTimer);
+        vtRestartTimer = setTimeout(vtLaunch, 250);
+        return;
+      }
+      vtSetUI();
+    };
+    return rec;
+  }
+  function vtStart() {
+    if (!VtRecognition) {
+      var msg = "Voice to text is not supported in this browser. Open this page in Google Chrome to speak in Bengali or English and have it type automatically.";
+      vtShowBubble(msg, true);
+      setStatus(msg, false);
+      return;
+    }
+    /* Dictation starts exactly where the cursor is — including
+       the middle of an existing script. Only if the box was
+       never touched does it start at the end. */
+    vtAnchor = vtBoxTouched && box.selectionStart != null
+      ? box.selectionStart : box.value.length;
+    vtSelEnd = vtBoxTouched && box.selectionEnd != null
+      ? box.selectionEnd : vtAnchor;
+    vtProvEnd = -1;
+    vtFatal = false;
+    vtEmptyEnds = 0;
+    vtLaunchFails = 0;
+    vtWant = true;
+    vtErrorShown = false;
+    if (!vtRec) vtRec = vtMakeRec();
+    vtSetUI();
+    vtShowBubble("Starting microphone... if the browser asks, allow the microphone.", false);
+    /* Keep the cursor visible at the insertion point on devices
+       with a real keyboard; on touch screens focusing would pop
+       the on-screen keyboard over the script. */
+    if (window.matchMedia && window.matchMedia("(pointer:fine)").matches) {
+      try {
+        box.focus({ preventScroll: true });
+        box.setSelectionRange(vtAnchor, vtSelEnd);
+      } catch (e) {}
+    }
+    vtLaunch();
+  }
+  function vtStop(announce) {
+    var wasListening = vtWant || vtOn;
+    vtWant = false;
+    clearTimeout(vtRestartTimer);
+    /* Stop even if onstart has not fired yet, so a session that
+       is still starting cannot keep listening after stop. Any
+       final words still arrive and are written at the cursor. */
+    if (vtRec) { try { vtRec.stop(); } catch (e) {} }
+    vtSetUI();
+    flushHistory();
+    if (announce && wasListening) {
+      setStatus("Voice to text stopped. Your spoken words are in the script.", true);
+    }
+  }
+  /* Pressing the mic must not steal the cursor from the script. */
+  vtBtn.addEventListener("mousedown", function (e) { e.preventDefault(); });
+  vtBtn.addEventListener("click", function () {
+    if (vtWant || vtOn) vtStop(true);
+    else vtStart();
+  });
+  vtLang.addEventListener("change", function () {
+    if ((vtWant || vtOn) && vtRec) {
+      /* Restart in the newly chosen language; onend resumes it. */
+      vtCommitProvisional();
+      vtFatal = false;
+      vtEmptyEnds = 0;
+      if (vtOn) { try { vtRec.stop(); } catch (e) {} }
+      else vtLaunch();
+    }
+  });
+  window.addEventListener("pagehide", function () { vtStop(false); });
+
+  /* ---------- Teleprompter ----------
+     TELEPROMPTER turns the script into small reading chunks in
+     large type that scroll slowly upward, the whole text open
+     and visible above and below — no centre focus box, no
+     dimming — so the user can read it aloud for a voiceover
+     or practise.
+     Inside the dashboard it takes over the WHOLE monitor like the
+     Text to Speech popups: the dashboard blurs everything behind
+     (header, left menu, tool area) and lifts this frame across
+     the full screen, so here the page goes transparent and hides,
+     leaving only the teleprompter panel sharp in the centre.
+     Opened on its own, the overlay keeps its own blur instead. */
+  var tpOverlay = document.getElementById("tpOverlay");
+  var tpStage = document.getElementById("tpStage");
+  var tpScroll = document.getElementById("tpScroll");
+  var tpInner = document.getElementById("tpInner");
+  var tpPlayBtn = document.getElementById("tpPlayBtn");
+  var tpPlayIcon = document.getElementById("tpPlayIcon");
+  var tpPlayLabel = document.getElementById("tpPlayLabel");
+  var tpProgressText = document.getElementById("tpProgressText");
+  var tpProgressBar = document.getElementById("tpProgressBar");
+  var tpSpeedValue = document.getElementById("tpSpeedValue");
+  var tpFontValue = document.getElementById("tpFontValue");
+  var tpOpen = false;
+  var tpPlaying = false;
+  var tpFinished = false;
+  var tpSpeed = 4;              /* 1..12, about 7px/sec per step */
+  var tpFont = window.innerWidth < 720 ? 32 : 40;  /* px, 24..64 */
+  var tpLines = [];
+  var tpActive = -1;
+  var tpRaf = null;
+  var tpLastTime = 0;
+  var tpScrollTick = false;
+
+  function tpNotifyScreen(open) {
+    if (window.parent && window.parent !== window) {
+      document.documentElement.classList.toggle("popup-fullscreen", !!open);
+      document.body.classList.toggle("popup-fullscreen", !!open);
+      try {
+        window.parent.postMessage(
+          { type: open ? "my-tools:popup-open" : "my-tools:popup-close" }, "*");
+      } catch (e) {}
+    }
+  }
+
+  /* Split into small chunks: paragraphs and written lines first,
+     then sentences (। . ! ? …), then phrases of a long sentence
+     at commas and dashes, keeping every chunk to about nine
+     words or fewer so it can be read in one breath. */
+  function tpChunks(script) {
+    var text = removeEmotionTags(script).text
+      .replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/^\s*[•·]\s+/gm, "");
+    var chunks = [];
+    text.split(/\n+/).forEach(function (para) {
+      para = para.trim();
+      if (!para) return;
+      var first = true;
+      var sentences = para.match(/[^।.!?…]+[।.!?…]+["”’)]*|[^।.!?…]+$/g) || [para];
+      sentences.forEach(function (sentence) {
+        sentence = sentence.trim();
+        if (!sentence) return;
+        var phrases = sentence.match(/[^,;—–:]+[,;—–:]?/g) || [sentence];
+        var current = "";
+        function flush() {
+          if (!current.trim()) return;
+          chunks.push({ text: current.trim(), paraStart: first });
+          first = false;
+          current = "";
+        }
+        phrases.forEach(function (phrase) {
+          phrase = phrase.trim();
+          if (!phrase) return;
+          var words = phrase.split(/\s+/);
+          if (words.length > 9) {
+            flush();
+            for (var i = 0; i < words.length; i += 7) {
+              current = words.slice(i, i + 7).join(" ");
+              flush();
+            }
+            return;
+          }
+          var joined = current ? current + " " + phrase : phrase;
+          if (current && joined.split(/\s+/).length > 9) {
+            flush();
+            current = phrase;
+          } else {
+            current = joined;
+          }
+        });
+        flush();
+      });
+    });
+    return chunks;
+  }
+
+  function tpApplyFont() {
+    tpStage.style.setProperty("--tp-size", tpFont + "px");
+    tpFontValue.textContent = tpFont;
+  }
+  function tpApplySpeed() { tpSpeedValue.textContent = tpSpeed; }
+
+  /* Top/bottom padding lets the first line start mid-screen with
+     the lines below it already visible, and the last line scroll
+     up to the middle at the end. */
+  function tpPad() {
+    var pad = Math.max(60, tpStage.clientHeight / 2 - tpFont);
+    tpInner.style.paddingTop = pad + "px";
+    tpInner.style.paddingBottom = pad + "px";
+  }
+  function tpCenterLine(index, smooth) {
+    var line = tpLines[index];
+    if (!line) return;
+    var target = line.offsetTop + line.offsetHeight / 2 - tpScroll.clientHeight / 2;
+    if (smooth && tpScroll.scrollTo) {
+      try { tpScroll.scrollTo({ top: target, behavior: "smooth" }); return; } catch (e) {}
+    }
+    tpScroll.scrollTop = target;
+  }
+  function tpUpdateActive() {
+    if (!tpLines.length) return;
+    var centre = tpScroll.scrollTop + tpScroll.clientHeight / 2;
+    var best = 0, bestDist = Infinity;
+    for (var i = 0; i < tpLines.length; i++) {
+      var mid = tpLines[i].offsetTop + tpLines[i].offsetHeight / 2;
+      var dist = Math.abs(mid - centre);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    }
+    if (best !== tpActive) {
+      /* Progress only — no line is boxed, highlighted or dimmed;
+         the whole text stays open and readable. */
+      tpActive = best;
+      tpProgressText.textContent = "Line " + (best + 1) + " / " + tpLines.length;
+    }
+    var max = tpScroll.scrollHeight - tpScroll.clientHeight;
+    tpProgressBar.style.width = (max > 0 ? Math.min(100, tpScroll.scrollTop / max * 100) : 0) + "%";
+  }
+  function tpSetPlaying(playing) {
+    tpPlaying = playing;
+    tpPlayLabel.textContent = playing ? "Pause" : (tpFinished ? "Play again" : "Play");
+    tpPlayIcon.innerHTML = playing
+      ? '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'
+      : '<path d="M8 5.5v13l11-6.5z"/>';
+    if (playing) {
+      tpLastTime = 0;
+      if (tpRaf === null) tpRaf = requestAnimationFrame(tpStep);
+    }
+  }
+  function tpStep(time) {
+    tpRaf = null;
+    if (!tpOpen || !tpPlaying) return;
+    if (tpLastTime) {
+      var dt = Math.min(100, time - tpLastTime) / 1000;
+      tpScroll.scrollTop += tpSpeed * 7 * dt;
+    }
+    tpLastTime = time;
+    tpUpdateActive();
+    var max = tpScroll.scrollHeight - tpScroll.clientHeight;
+    if (tpScroll.scrollTop >= max - 1) {
+      tpFinished = true;
+      tpSetPlaying(false);
+      return;
+    }
+    tpRaf = requestAnimationFrame(tpStep);
+  }
+  function tpRestart() {
+    tpFinished = false;
+    tpCenterLine(0, false);
+    tpUpdateActive();
+    tpSetPlaying(tpPlaying);
+  }
+  function tpOpenPrompter() {
+    if (needScript()) return;
+    var chunks = tpChunks(box.value);
+    if (!chunks.length) {
+      setStatus("Paste your script in the big box first.", false);
+      box.focus();
+      return;
+    }
+    vtStop(false);
+    tpInner.innerHTML = "";
+    tpLines = chunks.map(function (chunk) {
+      var line = document.createElement("div");
+      line.className = "tp-line" + (chunk.paraStart ? " para-start" : "");
+      line.textContent = chunk.text;
+      tpInner.appendChild(line);
+      return line;
+    });
+    tpActive = -1;
+    tpFinished = false;
+    tpOverlay.hidden = false;
+    tpOpen = true;
+    tpNotifyScreen(true);
+    tpApplyFont();
+    tpApplySpeed();
+    /* Wait a frame so the lifted full-screen frame has its final
+       size before padding and centring are measured. */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!tpOpen) return;
+        tpPad();
+        tpCenterLine(0, false);
+        tpUpdateActive();
+        tpSetPlaying(true);
+        tpPlayBtn.focus({ preventScroll: true });
+      });
+    });
+    setStatus("Teleprompter ready: " + chunks.length + " lines. The full text scrolls slowly upward — read along.", true);
+  }
+  function tpClosePrompter() {
+    if (!tpOpen) return;
+    tpSetPlaying(false);
+    tpOpen = false;
+    tpOverlay.hidden = true;
+    tpNotifyScreen(false);
+    document.getElementById("teleprompterBtn").focus({ preventScroll: true });
+  }
+
+  document.getElementById("teleprompterBtn").addEventListener("click", tpOpenPrompter);
+  document.getElementById("tpCloseBtn").addEventListener("click", tpClosePrompter);
+  document.getElementById("tpBackBtn").addEventListener("click", tpClosePrompter);
+  tpPlayBtn.addEventListener("click", function () {
+    if (tpFinished && !tpPlaying) { tpRestart(); tpSetPlaying(true); return; }
+    tpSetPlaying(!tpPlaying);
+  });
+  document.getElementById("tpRestartBtn").addEventListener("click", tpRestart);
+  document.getElementById("tpSpeedDown").addEventListener("click", function () {
+    tpSpeed = Math.max(1, tpSpeed - 1); tpApplySpeed();
+  });
+  document.getElementById("tpSpeedUp").addEventListener("click", function () {
+    tpSpeed = Math.min(12, tpSpeed + 1); tpApplySpeed();
+  });
+  function tpChangeFont(delta) {
+    var next = Math.max(24, Math.min(64, tpFont + delta));
+    if (next === tpFont) return;
+    tpFont = next;
+    tpApplyFont();
+    tpPad();
+    if (tpActive >= 0) tpCenterLine(tpActive, false);
+    tpUpdateActive();
+  }
+  document.getElementById("tpFontDown").addEventListener("click", function () { tpChangeFont(-4); });
+  document.getElementById("tpFontUp").addEventListener("click", function () { tpChangeFont(4); });
+  tpScroll.addEventListener("scroll", function () {
+    if (tpScrollTick) return;
+    tpScrollTick = true;
+    requestAnimationFrame(function () { tpScrollTick = false; tpUpdateActive(); });
+  });
+  tpStage.addEventListener("click", function () {
+    if (tpFinished && !tpPlaying) { tpRestart(); tpSetPlaying(true); return; }
+    tpSetPlaying(!tpPlaying);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (!tpOpen) return;
+    if (event.key === "Escape") { event.preventDefault(); tpClosePrompter(); }
+    else if (event.key === " " && !/BUTTON/.test(document.activeElement.tagName)) {
+      event.preventDefault();
+      if (tpFinished && !tpPlaying) { tpRestart(); tpSetPlaying(true); }
+      else tpSetPlaying(!tpPlaying);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault(); tpSpeed = Math.min(12, tpSpeed + 1); tpApplySpeed();
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault(); tpSpeed = Math.max(1, tpSpeed - 1); tpApplySpeed();
+    }
+  });
+  window.addEventListener("resize", function () {
+    if (!tpOpen) return;
+    tpPad();
+    if (tpActive >= 0) tpCenterLine(tpActive, false);
+    tpUpdateActive();
   });
 
   document.getElementById("downloadBtn").addEventListener("click", function () {
@@ -4507,16 +5267,6 @@
       stopPreview();
       player.pause();
       if (generating && abortController) abortController.abort();
-    }
-    /* A script sent over from Script Editor arrives here, exactly
-       as written, tags included. */
-    if (e.data && e.data.type === "my-tools:receive-script" &&
-        typeof e.data.text === "string") {
-      box.value = e.data.text;
-      refreshStats();
-      box.scrollTop = 0;
-      box.focus({ preventScroll: true });
-      try { box.setSelectionRange(0, 0); } catch (err) {}
     }
   });
   window.addEventListener("pagehide", function () {
@@ -8563,7 +9313,7 @@ updateStatus();
       tagline: "Paste a script, add emotion tags, download TXT",
       desc: "Paste your full script, add ElevenLabs-style emotion tags automatically, edit any tag, then download the finished script as a TXT file.",
       chips: ["Emotion tags", "Downloads TXT"],
-      keywords: "script editor emotion tags elevenlabs txt download paste voice narration sad whispers sighs",
+      keywords: "script editor emotion tags elevenlabs txt download paste voice narration sad whispers sighs teleprompter read aloud practice voiceover",
       icon: "script",
       accent: "#38bdf8",
       sourceId: "src-script"
@@ -8878,7 +9628,6 @@ updateStatus();
   /* ---------- Navigation + views ---------- */
   var currentView = "home";
   var loadedTools = {};   /* toolId -> iframe currently showing that tool */
-  var pendingAudioScript = null; /* script being sent Script Editor -> Text to Speech */
   var navButtons = {};    /* viewId -> button */
 
   function makeNavItem(viewId, label, icon, isTool) {
@@ -8939,29 +9688,15 @@ updateStatus();
     setPopupScreen(false);
     var frame = document.createElement("iframe");
     frame.title = tool.name;
-    frame.setAttribute("allow", "fullscreen; autoplay");
+    frame.setAttribute("allow", "microphone; fullscreen; autoplay");
     frame.setAttribute("allowfullscreen", "");
     frame.hidden = true;
     wrap.appendChild(frame);
     loadedTools[tool.id] = frame;
     $("frameLoading").hidden = false;
-    /* A script sent from Script Editor is claimed by this fresh
-       Text to Speech frame and handed over as soon as it has
-       loaded, so the reset above does not wipe it. Claiming it
-       here also means a later manual press of Text to Speech
-       still resets to an empty box as usual. */
-    var transferText = null;
-    if (tool.id === "audio" && pendingAudioScript !== null) {
-      transferText = pendingAudioScript;
-      pendingAudioScript = null;
-    }
     frame.addEventListener("load", function () {
       if (currentView === tool.id) $("frameLoading").hidden = true;
       markToolOpen(tool.id);
-      if (transferText !== null && frame.contentWindow) {
-        frame.contentWindow.postMessage(
-          { type: "my-tools:receive-script", text: transferText }, "*");
-      }
     });
     /* srcdoc keeps the whole tool inside this one file. */
     frame.srcdoc = toolSource(tool);
@@ -8980,41 +9715,32 @@ updateStatus();
     $("toolBarSub").hidden = tool.id === "script" || tool.id === "video" || tool.id === "srt";
   }
 
-  /* A Text to Speech popup (VOICE & MODEL, VOICE CLONE, API KEY)
-     covers the WHOLE monitor: the blur goes over everything —
-     header, left menu and tool area, top to bottom and side to
-     side — and the tool frame lifts above it across the full
+  /* A full-screen popup — Text to Speech VOICE & MODEL / VOICE
+     CLONE / API KEY, or the Script Editor TELEPROMPTER — covers
+     the WHOLE monitor: the blur goes over everything, header,
+     left menu and tool area, top to bottom and side to side,
+     and that tool's frame lifts above it across the full
      viewport, transparent except for the popup, so the popup
      sits in the exact centre of the whole screen. */
-  function setPopupScreen(open) {
+  function setPopupScreen(open, toolId) {
     $("popupScreenBlur").hidden = !open;
     Object.keys(loadedTools).forEach(function (id) {
       loadedTools[id].classList.toggle(
-        "popup-fullscreen", !!open && id === "audio");
+        "popup-fullscreen", !!open && id === toolId);
     });
   }
 
   window.addEventListener("message", function (e) {
-    var audioFrame = loadedTools.audio;
-    if (audioFrame && e.source === audioFrame.contentWindow && e.data &&
-        (e.data.type === "my-tools:popup-open" ||
-         e.data.type === "my-tools:popup-close")) {
-      setPopupScreen(e.data.type === "my-tools:popup-open");
-      return;
-    }
-    /* SEND TO TEXT TO SPEECH in Script Editor: open Text to Speech
-       with the whole script already in its box. */
-    var scriptFrame = loadedTools.script;
-    if (scriptFrame && e.source === scriptFrame.contentWindow &&
-        e.data && e.data.type === "my-tools:send-to-text-to-speech") {
-      var text = typeof e.data.text === "string" ? e.data.text : "";
-      if (!text.trim()) {
-        toast("Paste your script in the big box first.");
-        return;
+    if (!e.data || (e.data.type !== "my-tools:popup-open" &&
+                    e.data.type !== "my-tools:popup-close")) return;
+    /* Text to Speech popups and the Script Editor teleprompter
+       both ask for the whole-screen blur. */
+    ["audio", "script"].forEach(function (id) {
+      var frame = loadedTools[id];
+      if (frame && e.source === frame.contentWindow) {
+        setPopupScreen(e.data.type === "my-tools:popup-open", id);
       }
-      pendingAudioScript = text;
-      showView("audio");
-    }
+    });
   });
 
   function markToolOpen(toolId) {
