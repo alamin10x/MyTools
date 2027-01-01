@@ -11935,7 +11935,7 @@ updateStatus();
   .side::-webkit-scrollbar-thumb{background:#2a3a5c;border-radius:99px}
   .app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
   .main{flex:1;display:flex;min-height:0;overflow:hidden}
-  .stage-col{flex:1;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:8px 12px 14px;gap:10px}
+  .stage-col{flex:1;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:8px 12px 10px;gap:8px}
   .side{width:372px;flex:none;min-height:0;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:14px}
 
   /* ---------- first page: same clean import design as Video Caption ---------- */
@@ -11961,28 +11961,29 @@ updateStatus();
   }
 
   /* ---------- canvas stage ---------- */
-  .stage-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;background:#05080f;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;padding:10px}
-  .stage-wrap.dragging{outline:2px dashed var(--accent);outline-offset:-8px}
-  #thumbCanvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:16/9;background:#0b1120;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
-  .canvas-size{position:absolute;right:16px;bottom:14px;background:rgba(5,8,15,.78);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;color:#c7d2e6;pointer-events:none}
+  .stage-wrap{flex:1;display:grid;place-items:center;min-height:0;position:relative;container-type:size}
+  .stage-wrap.dragging{outline:2px dashed var(--accent);outline-offset:-8px;border-radius:10px}
+  /* True thumbnail shape: the frame is always 16:9 and fits inside the
+     available space by width AND height, so it can never squash flat. */
+  .thumb-frame{position:relative;aspect-ratio:16/9;width:min(100%,calc((100dvh - 190px)*16/9));width:min(100cqw,calc(100cqh*16/9));background:#000;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .thumb-frame.has-video{cursor:pointer}
+  .thumb-frame video{position:absolute;inset:0;width:100%;height:100%;display:none;object-fit:cover;background:#000}
+  .thumb-frame.live video{display:block}
+  #thumbCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;background:transparent}
+  .canvas-size{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(5,8,15,.78);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;color:#c7d2e6;pointer-events:none}
 
   /* ---------- video capture strip ---------- */
-  .video-strip{flex:none;display:flex;gap:12px;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
-  .video-box{flex:none;width:196px;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
-  .video-box video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
-  .video-controls{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
-  .video-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .small-btn{background:var(--panel3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:0 14px;font-size:12.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+  .video-strip{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+  .small-btn{background:var(--panel3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:0 12px;font-size:12.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;min-height:42px;display:inline-flex;align-items:center;gap:7px}
   .small-btn:hover{border-color:var(--accent)}
   .small-btn svg{width:16px;height:16px;color:var(--accent2)}
-  .capture-btn{background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:10px;padding:0 18px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;min-height:48px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(47,123,255,.32)}
+  .capture-btn{background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:10px;padding:0 16px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;min-height:42px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(47,123,255,.32);white-space:nowrap}
   .capture-btn:hover{background:#4a8bff}
   .capture-btn svg{width:18px;height:18px}
   .video-time{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .capture-hint{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
   .capture-btn:disabled{opacity:.65;cursor:wait}
   input[type=range]{accent-color:var(--accent)}
-  #seekBar{width:100%;height:28px;margin:0}
+  #seekBar{flex:1 1 140px;min-width:90px;height:28px;margin:0}
 
   /* ---------- side panel ---------- */
   .download-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -12038,11 +12039,11 @@ updateStatus();
     .stage-col{flex:none;padding:8px 10px 12px}
     body:not(.imported) .stage-col{flex:1;min-height:0}
     .side{width:auto;flex:1;min-height:0;border-left:none;border-top:1px solid var(--line)}
-    .video-box{width:150px}
+    .stage-wrap{flex:none;width:100%;aspect-ratio:16/9}
   }
   @media (max-width:560px){
-    .video-strip{flex-direction:column}
-    .video-box{width:100%}
+    #seekBar{order:-1;flex:1 1 100%}
+    .capture-btn{flex:1;justify-content:center}
     .download-btn{font-size:12.5px}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important}}
@@ -12070,29 +12071,26 @@ updateStatus();
       </div>
 
       <div class="stage-wrap" id="stageWrap">
-        <canvas id="thumbCanvas" width="1280" height="720" aria-label="Thumbnail preview, 1280 by 720"></canvas>
-        <span class="canvas-size">1280 × 720</span>
+        <div class="thumb-frame" id="thumbFrame">
+          <video id="video" playsinline preload="metadata"></video>
+          <canvas id="thumbCanvas" width="1280" height="720" aria-label="Thumbnail preview, 1280 by 720"></canvas>
+          <span class="canvas-size">1280 × 720</span>
+        </div>
       </div>
 
       <div class="video-strip" id="videoStrip" hidden>
-        <div class="video-box"><video id="video" playsinline preload="metadata"></video></div>
-        <div class="video-controls">
-          <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Video timeline">
-          <div class="video-row">
-            <button class="small-btn" id="playBtn" type="button">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
-              <span id="playLabel">Play</span>
-            </button>
-            <button class="small-btn" id="backBtn" type="button">−5s</button>
-            <button class="small-btn" id="fwdBtn" type="button">+5s</button>
-            <span class="video-time" id="videoTime">0:00 / 0:00</span>
-            <button class="capture-btn" id="captureBtn" type="button">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
-              <span id="captureLabel">Capture Frame</span>
-            </button>
-          </div>
-          <p class="capture-hint" id="captureHint">Play or drag the timeline to any scene, then capture. You can capture again and again — every capture replaces the background.</p>
-        </div>
+        <button class="small-btn" id="playBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          <span id="playLabel">Play</span>
+        </button>
+        <button class="small-btn" id="backBtn" type="button">−5s</button>
+        <button class="small-btn" id="fwdBtn" type="button">+5s</button>
+        <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Video timeline">
+        <span class="video-time" id="videoTime">0:00 / 0:00</span>
+        <button class="capture-btn" id="captureBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+          <span id="captureLabel">Capture Frame</span>
+        </button>
       </div>
     </section>
 
@@ -12288,7 +12286,11 @@ var canvas=$("thumbCanvas"),ctx=canvas.getContext("2d");
 var video=$("video");
 var pendingVideo=null,pendingImage=null,imported=false;
 var videoURL=null,imageURL=null,bgImage=null,bgName="";
-var scrubbing=false,autoCaptured=false,currentTemplate=0;
+var scrubbing=false,videoReady=false,currentTemplate=0;
+/* While liveVideo is true the video itself plays inside the big 16:9
+   frame (behind the text); capturing freezes that scene as the
+   background. Playing or seeking again brings the live video back. */
+var liveVideo=false,hasVideo=false;
 
 var state={
   lines:["বড় ছেলের ঘামের টাকার জমি","আইজ ভাগ হইতাছে!",""],
@@ -12383,6 +12385,9 @@ function drawBackground(){
   }else{
     drawOne(state.fit,0,0);
   }
+  drawShading();
+}
+function drawShading(){
   if(state.darken>0){
     ctx.fillStyle="rgba(0,0,0,"+(state.darken/100)+")";
     ctx.fillRect(0,0,W,H);
@@ -12520,9 +12525,30 @@ function drawText(){
     });
   });
 }
+function applyVideoStyle(){
+  video.style.objectFit=state.fit==="fit"?"contain":state.fit==="stretch"?"fill":"cover";
+  var scale=(state.zoom/100)*(1+state.blur/160);
+  video.style.transform="translate("+state.bgX+"%,"+state.bgY+"%) scale("+scale+")";
+  try{video.style.filter="blur("+state.blur+"px) brightness("+state.bright+"%) saturate(108%)";}catch(e){}
+}
+function setLive(on){
+  liveVideo=!!on;
+  $("thumbFrame").classList.toggle("live",liveVideo);
+  draw();
+}
+function enterLive(){
+  if(hasVideo&&!liveVideo)setLive(true);
+}
 function draw(){
   ctx.clearRect(0,0,W,H);
-  drawBackground();
+  if(liveVideo){
+    /* Video shows through from inside the frame; canvas carries
+       only the shading, sticker, text and banner on top of it. */
+    applyVideoStyle();
+    drawShading();
+  }else{
+    drawBackground();
+  }
   drawShapeAndSticker();
   drawText();
   drawBanner();
@@ -12693,7 +12719,7 @@ function loadImageFile(file){
   imageURL=URL.createObjectURL(file);
   var img=new Image();
   img.onload=function(){
-    bgImage=img;bgName=file.name;draw();
+    bgImage=img;bgName=file.name;setLive(false);draw();
     toast("Image set as the thumbnail background.");
   };
   img.onerror=function(){toast("That image could not be opened. Try PNG or JPG.");};
@@ -12702,18 +12728,23 @@ function loadImageFile(file){
 function loadVideoFile(file){
   if(videoURL)URL.revokeObjectURL(videoURL);
   videoURL=URL.createObjectURL(file);
-  autoCaptured=false;captureCount=0;capturing=false;pendingSeek=null;
+  videoReady=false;captureCount=0;capturing=false;pendingSeek=null;
+  hasVideo=true;bgImage=null;
   $("captureBtn").disabled=false;
   $("captureLabel").textContent="Capture Frame";
-  $("captureHint").textContent="Play or drag the timeline to any scene, then capture. You can capture again and again — every capture replaces the background.";
+  $("thumbFrame").classList.add("has-video");
   $("videoStrip").hidden=false;
+  setLive(true);
   video.src=videoURL;
   video.load();
 }
 function loadChosen(){
   if(pendingImage){
     $("videoStrip").hidden=true;
+    hasVideo=false;
+    $("thumbFrame").classList.remove("has-video");
     video.pause();
+    setLive(false);
     loadImageFile(pendingImage);
   }else if(pendingVideo){
     loadVideoFile(pendingVideo);
@@ -12788,16 +12819,14 @@ function drawCapture(){
   shot.height=Math.round(video.videoHeight*scale);
   shot.getContext("2d").drawImage(video,0,0,shot.width,shot.height);
   bgImage=shot;bgName="captured-frame";
-  draw();
 }
 function finishCapture(announce,auto){
   capturing=false;
   $("captureBtn").disabled=false;
   captureCount++;
   $("captureLabel").textContent="Capture Frame Again";
-  $("captureHint").textContent="Captured "+captureCount+(captureCount===1?" time":" times")+" — play or drag the timeline to another scene and capture again, as many times as you like.";
-  if(auto)toast("First scene captured. Play the video and press CAPTURE FRAME AGAIN on the scene you like — as many times as you like.");
-  else if(announce)toast("Frame captured at "+fmt(video.currentTime)+" — it is now the background. Capture again any time.");
+  setLive(false);
+  if(announce)toast("Frame captured at "+fmt(video.currentTime)+" — it is now the background. Play or drag the timeline and capture again any time.");
 }
 function requestCapture(announce,auto){
   if(capturing)return;
@@ -12832,9 +12861,10 @@ video.addEventListener("loadedmetadata",function(){
   if(video.duration>0.2)seekTo(Math.min(0.1,video.duration/2));
 });
 video.addEventListener("loadeddata",function(){
-  if(!autoCaptured){
-    autoCaptured=true;
-    requestCapture(false,true);
+  draw();
+  if(!videoReady){
+    videoReady=true;
+    toast("The video is in the big frame — play it, find your scene, then press CAPTURE FRAME.");
   }
 });
 video.addEventListener("seeked",function(){
@@ -12856,23 +12886,25 @@ function updatePlayUI(){
     $("seekBar").value=Math.round(video.currentTime/video.duration*1000);
   }
 }
-video.addEventListener("play",updatePlayUI);
+video.addEventListener("play",function(){enterLive();updatePlayUI();});
 video.addEventListener("pause",updatePlayUI);
 video.addEventListener("ended",updatePlayUI);
 video.addEventListener("timeupdate",updatePlayUI);
 function togglePlay(){
+  if(!hasVideo)return;
   if(video.paused){
+    enterLive();
     if(video.ended)seekTo(0);
     var pr=video.play();
     if(pr&&pr.catch)pr.catch(function(){toast("Press play on the video to start it.");});
   }else video.pause();
 }
-video.addEventListener("click",togglePlay);
+$("thumbFrame").addEventListener("click",togglePlay);
 $("playBtn").addEventListener("click",togglePlay);
-$("backBtn").addEventListener("click",function(){seekTo(seekTarget()-5);});
-$("fwdBtn").addEventListener("click",function(){seekTo(seekTarget()+5);});
+$("backBtn").addEventListener("click",function(){enterLive();seekTo(seekTarget()-5);});
+$("fwdBtn").addEventListener("click",function(){enterLive();seekTo(seekTarget()+5);});
 $("seekBar").addEventListener("input",function(){
-  scrubbing=true;
+  scrubbing=true;enterLive();
   if(video.duration>0)seekTo(Number(this.value)/1000*video.duration);
 });
 $("seekBar").addEventListener("change",function(){
@@ -12883,9 +12915,18 @@ $("seekBar").addEventListener("change",function(){
 
 /* ---------------- download 1280x720 PNG / JPG ---------------- */
 function download(kind){
+  var wasLive=liveVideo;
+  if(wasLive&&video.videoWidth&&video.videoHeight){
+    try{drawCapture();}catch(e){}
+    liveVideo=false;$("thumbFrame").classList.remove("live");
+  }
   draw();
   var type=kind==="jpg"?"image/jpeg":"image/png";
+  function restore(){
+    if(wasLive)setLive(true);
+  }
   function save(blob){
+    restore();
     if(!blob){toast("Download failed in this browser. Try PNG.");return;}
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
@@ -12900,6 +12941,7 @@ function download(kind){
     a.href=canvas.toDataURL(type,0.92);
     a.download="thumbnail-1280x720."+kind;
     document.body.appendChild(a);a.click();a.remove();
+    restore();
   }
 }
 $("downloadPngBtn").addEventListener("click",function(){download("png")});
