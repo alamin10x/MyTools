@@ -7708,7 +7708,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2714%27%20fill%3D%27%230d1424%27%20stroke%3D%27%232a3a5c%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M20%2012h14l10%2010v30H20z%27%20fill%3D%27none%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M34%2012v10h10%27%20fill%3D%27none%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M26%2030h12M26%2038h7%27%20stroke%3D%27%23f3f6fc%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2743%27%20cy%3D%2745%27%20r%3D%279%27%20fill%3D%27%230d1424%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M43%2040v5l3.5%202.2%27%20fill%3D%27none%27%20stroke%3D%27%23f3f6fc%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2714%27%20fill%3D%27%230d1424%27%20stroke%3D%27%232a3a5c%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20d%3D%27M20%2012h14l10%2010v30H20z%27%20fill%3D%27none%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M34%2012v10h10%27%20fill%3D%27none%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27%20stroke-linejoin%3D%27round%27%2F%3E%3Cpath%20d%3D%27M26%2030h12M26%2038h7%27%20stroke%3D%27%23f3f6fc%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%2743%27%20cy%3D%2745%27%20r%3D%279%27%20fill%3D%27%230d1424%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M43%2040v5l3.5%202.2%27%20fill%3D%27none%27%20stroke%3D%27%23f3f6fc%27%20stroke-width%3D%273.4%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E" />
     <meta name="theme-color" content="#090e1a" />
-    <title>Audio to SRT — Caption Tool</title>
+    <title>SRT Generator</title>
     <style>
       /* ============================================================
          Audio to SRT — professional interface
@@ -8037,7 +8037,7 @@
   <body class="first-page">
     <div class="wrap">
       <header class="top">
-        <h1>Audio to SRT</h1>
+        <h1>SRT Generator</h1>
         <div class="top-actions" id="topActions" hidden>
           <button type="button" class="audio-toggle" id="audioToggle" aria-expanded="false"
             aria-controls="audioPanel" aria-label="Show or hide the audio player"
@@ -11905,6 +11905,1018 @@ updateStatus();
 </html>
 </script>
 
+<script type="text/plain" id="src-thumbnail"><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Thumbnail Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700;900&family=Baloo+Da+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#090e1a; --panel:#0d1424; --panel2:#111a2e; --panel3:#16223c;
+    --line:#1c2740; --line2:#2a3a5c; --text:#f3f6fc; --muted:#9aa8c2; --faint:#64748f;
+    --accent:#2f7bff; --accent2:#38bdf8; --danger:#f87171; --ok:#34d399; --gold:#ffd400;
+    --bn:"Hind Siliguri","Noto Sans Bengali","SolaimanLipi",system-ui,sans-serif;
+  }
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,input,select{font:inherit}
+  button{cursor:pointer;min-height:48px;color:inherit}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  [hidden]{display:none !important}
+  .side{scrollbar-width:thin;scrollbar-color:#2a3a5c transparent}
+  .side::-webkit-scrollbar{width:8px}
+  .side::-webkit-scrollbar-thumb{background:#2a3a5c;border-radius:99px}
+  .app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  .main{flex:1;display:flex;min-height:0;overflow:hidden}
+  .stage-col{flex:1;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:8px 12px 14px;gap:10px}
+  .side{width:372px;flex:none;min-height:0;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:14px}
+
+  /* ---------- first page: same clean import design as Video Caption ---------- */
+  body:not(.imported) .stage-wrap,body:not(.imported) .video-strip{display:none}
+  body:not(.imported) .stage-col{justify-content:center}
+  .import-panel{width:min(660px,100%);margin:0 auto;display:flex;flex-direction:column;gap:20px}
+  .import-panel.dragging .choose-card{border-color:var(--accent)}
+  .import-choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .choose-card{background:var(--panel2);border:1.5px dashed var(--line2);border-radius:12px;color:var(--text);padding:18px 14px;text-align:center;display:flex;flex-direction:column;gap:9px;align-items:center;min-height:168px;justify-content:center}
+  .choose-card:hover{border-color:var(--accent)}
+  .choose-card svg{width:34px;height:34px;color:var(--accent2)}
+  .choose-card .choose-label{font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .choose-card .choose-file{font-size:12.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .choose-card.ready{border-style:solid;border-color:var(--ok)}
+  .choose-card.ready .choose-file{color:#6ee7b7}
+  .import-btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:12px;padding:0 24px;font-size:13.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;width:min(320px,100%);margin:0 auto;min-height:52px}
+  .import-btn:hover:not(:disabled){background:#4a8bff}
+  .import-hint{text-align:center;color:var(--faint);font-size:12.5px;margin:0}
+  @media (max-width:560px){
+    .import-choices{gap:12px}
+    .choose-card{min-height:132px;padding:14px 8px}
+    .choose-card .choose-label{font-size:14px}
+  }
+
+  /* ---------- canvas stage ---------- */
+  .stage-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;background:#05080f;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;padding:10px}
+  .stage-wrap.dragging{outline:2px dashed var(--accent);outline-offset:-8px}
+  #thumbCanvas{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:16/9;background:#0b1120;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  .canvas-size{position:absolute;right:16px;bottom:14px;background:rgba(5,8,15,.78);border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;color:#c7d2e6;pointer-events:none}
+
+  /* ---------- video capture strip ---------- */
+  .video-strip{flex:none;display:flex;gap:12px;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .video-box{flex:none;width:196px;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}
+  .video-box video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+  .video-controls{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .video-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .small-btn{background:var(--panel3);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:0 14px;font-size:12.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+  .small-btn:hover{border-color:var(--accent)}
+  .small-btn svg{width:16px;height:16px;color:var(--accent2)}
+  .capture-btn{background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:10px;padding:0 18px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;min-height:48px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(47,123,255,.32)}
+  .capture-btn:hover{background:#4a8bff}
+  .capture-btn svg{width:18px;height:18px}
+  .video-time{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .capture-hint{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .capture-btn:disabled{opacity:.65;cursor:wait}
+  input[type=range]{accent-color:var(--accent)}
+  #seekBar{width:100%;height:28px;margin:0}
+
+  /* ---------- side panel ---------- */
+  .download-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .download-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:1px solid #4a8bff;border-radius:14px;padding:10px 8px;min-height:58px;font-size:13.5px;font-weight:800;letter-spacing:.04em;line-height:1.25;text-align:center;text-transform:uppercase;box-shadow:0 10px 24px rgba(47,123,255,.30)}
+  .download-btn.jpg{background:rgba(47,123,255,.14);border-color:rgba(56,189,248,.55);color:#d6ecff;box-shadow:none}
+  .download-btn:hover{background:#4a8bff;color:#fff}
+  .download-btn svg{width:18px;height:18px;flex:none}
+  .section-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:0 14px;font-size:13.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+  .section-toggle:hover{border-color:var(--line2)}
+  .section-toggle .arrow{font-size:15px;color:var(--accent);transition:transform .2s;line-height:1}
+  .section-toggle[aria-expanded="false"]{margin-bottom:0}
+  .section-toggle[aria-expanded="false"] .arrow{transform:rotate(-90deg)}
+
+  .templates{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .template{border:2px solid var(--line);border-radius:10px;padding:0;overflow:hidden;text-align:center;color:var(--text);display:flex;flex-direction:column;min-height:104px;background:#111a2e}
+  .template:hover{border-color:var(--line2)}
+  .template.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .template .sample{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:8px 7px;font-family:"Baloo Da 2",var(--bn);font-weight:800;font-size:14.5px;line-height:1.22;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;overflow:hidden}
+  .template .sample span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .template .sample.left{text-align:left;align-items:flex-start}
+  .template .sample.right{text-align:right;align-items:flex-end}
+  .template .sample.center{text-align:center;align-items:center}
+  .template .banner-strip{font-family:var(--bn);font-size:11px;font-weight:700;color:#fff;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .template .name{font-size:11px;font-weight:700;color:#c7d2e6;letter-spacing:.04em;text-transform:uppercase;padding:6px 4px;background:rgba(5,8,15,.55)}
+  .template.selected .name{color:var(--accent2)}
+
+  .ctl{margin-bottom:13px}
+  .ctl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .ctl label b{color:var(--text);font-variant-numeric:tabular-nums}
+  .ctl input[type=range]{width:100%;height:32px;margin:0}
+  .text-input{width:100%;min-height:48px;background:#0a1120;border:1px solid var(--line2);border-radius:10px;color:var(--text);font-family:var(--bn);font-size:16px;font-weight:600;padding:0 12px}
+  .text-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(47,123,255,.22)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:64px;background:var(--panel3);border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:0 6px;font-size:12px;font-weight:750;letter-spacing:.03em;text-transform:uppercase}
+  .seg button.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+  .seg.stickers button{font-size:21px;min-width:44px;padding:0}
+  .color-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .color-cell{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .color-cell input[type=color]{width:100%;height:48px;padding:3px;background:var(--panel3);border:1px solid var(--line2);border-radius:10px;cursor:pointer}
+  .select-input{width:100%;min-height:48px;background:var(--panel3);border:1px solid var(--line2);border-radius:10px;color:var(--text);font-size:14px;font-weight:700;padding:0 10px;cursor:pointer}
+  .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .row-btns button{flex:1;background:rgba(47,123,255,.14);border:1px solid rgba(56,189,248,.55);color:#d6ecff;border-radius:12px;padding:0 12px;font-size:12.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+  .row-btns button:hover{background:rgba(47,123,255,.24);color:#fff}
+  .reset-btn{width:100%;background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:12px;padding:0 20px;font-size:13.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+  .reset-btn:hover{color:var(--text);border-color:var(--faint)}
+  .note{font-size:12.5px;color:var(--muted);line-height:1.55;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+
+  .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:#13203a;color:#eef3fb;border:1px solid var(--line2);font-size:13.5px;font-weight:600;border-radius:9px;padding:11px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+
+  @media (max-width:900px){
+    .main{flex-direction:column}
+    .stage-col{flex:none;padding:8px 10px 12px}
+    body:not(.imported) .stage-col{flex:1;min-height:0}
+    .side{width:auto;flex:1;min-height:0;border-left:none;border-top:1px solid var(--line)}
+    .video-box{width:150px}
+  }
+  @media (max-width:560px){
+    .video-strip{flex-direction:column}
+    .video-box{width:100%}
+    .download-btn{font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="main">
+    <section class="stage-col" id="stageCol">
+      <div class="import-panel" id="importPanel">
+        <div class="import-choices">
+          <button class="choose-card" id="chooseVideoBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/></svg>
+            <span class="choose-label">Choose Video File</span>
+            <span class="choose-file" id="videoFileLabel">No video chosen yet</span>
+          </button>
+          <button class="choose-card" id="chooseImageBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 3.5 3.5L16 13l4 5"/></svg>
+            <span class="choose-label">Choose Image File</span>
+            <span class="choose-file" id="imageFileLabel">No image chosen yet</span>
+          </button>
+        </div>
+        <button class="import-btn" id="createBtn" type="button" disabled>Create Thumbnail</button>
+        <p class="import-hint">Choose a video to capture a scene, or an image as the background. You can also drag &amp; drop a file here.</p>
+      </div>
+
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="thumbCanvas" width="1280" height="720" aria-label="Thumbnail preview, 1280 by 720"></canvas>
+        <span class="canvas-size">1280 × 720</span>
+      </div>
+
+      <div class="video-strip" id="videoStrip" hidden>
+        <div class="video-box"><video id="video" playsinline preload="metadata"></video></div>
+        <div class="video-controls">
+          <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Video timeline">
+          <div class="video-row">
+            <button class="small-btn" id="playBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <span id="playLabel">Play</span>
+            </button>
+            <button class="small-btn" id="backBtn" type="button">−5s</button>
+            <button class="small-btn" id="fwdBtn" type="button">+5s</button>
+            <span class="video-time" id="videoTime">0:00 / 0:00</span>
+            <button class="capture-btn" id="captureBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+              <span id="captureLabel">Capture Frame</span>
+            </button>
+          </div>
+          <p class="capture-hint" id="captureHint">Play or drag the timeline to any scene, then capture. You can capture again and again — every capture replaces the background.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side" id="sidePanel" hidden>
+      <section>
+        <div class="download-row">
+          <button class="download-btn" id="downloadPngBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+            <span>Download PNG</span>
+          </button>
+          <button class="download-btn jpg" id="downloadJpgBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+            <span>Download JPG</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <button class="section-toggle" type="button" aria-expanded="false" aria-controls="templatesBody" data-target="templatesBody"><span>Templates</span><span class="arrow">▾</span></button>
+        <div class="section-body" id="templatesBody" hidden>
+          <div class="templates" id="templates"></div>
+        </div>
+      </section>
+
+      <section>
+        <button class="section-toggle" type="button" aria-expanded="false" aria-controls="textBody" data-target="textBody"><span>Text</span><span class="arrow">▾</span></button>
+        <div class="section-body" id="textBody" hidden>
+          <div class="ctl">
+            <label for="line1">Line 1</label>
+            <input class="text-input" id="line1" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="ctl">
+            <label for="line2">Line 2</label>
+            <input class="text-input" id="line2" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="ctl">
+            <label for="line3">Line 3 (small)</label>
+            <input class="text-input" id="line3" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="ctl">
+            <label for="bannerText">Banner text</label>
+            <input class="text-input" id="bannerText" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="ctl">
+            <label>Banner position</label>
+            <div class="seg" id="bannerSeg">
+              <button type="button" data-value="none">None</button>
+              <button type="button" data-value="top">Top</button>
+              <button type="button" data-value="bottom">Bottom</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label for="fontSize">Text size <b id="fontSizeVal">96</b></label>
+            <input type="range" id="fontSize" min="48" max="150" value="96" step="1">
+          </div>
+          <div class="ctl">
+            <label for="textY">Text position up / down <b id="textYVal">50%</b></label>
+            <input type="range" id="textY" min="14" max="88" value="50" step="1">
+          </div>
+          <div class="ctl">
+            <label for="textX">Text position left / right <b id="textXVal">0%</b></label>
+            <input type="range" id="textX" min="-30" max="30" value="0" step="1">
+          </div>
+          <div class="ctl">
+            <label>Text alignment</label>
+            <div class="seg" id="alignSeg">
+              <button type="button" data-value="left">Left</button>
+              <button type="button" data-value="center">Center</button>
+              <button type="button" data-value="right">Right</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label for="lineSpacing">Line spacing <b id="lineSpacingVal">112%</b></label>
+            <input type="range" id="lineSpacing" min="92" max="150" value="112" step="1">
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <button class="section-toggle" type="button" aria-expanded="false" aria-controls="bgBody" data-target="bgBody"><span>Background</span><span class="arrow">▾</span></button>
+        <div class="section-body" id="bgBody" hidden>
+          <div class="ctl">
+            <div class="row-btns">
+              <button id="changeVideoBtn" type="button">Change Video</button>
+              <button id="changeImageBtn" type="button">Change Image</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label>Background fit</label>
+            <div class="seg" id="fitSeg">
+              <button type="button" data-value="fill">Fill</button>
+              <button type="button" data-value="fit">Fit</button>
+              <button type="button" data-value="stretch">Stretch</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label for="bgZoom">Zoom <b id="bgZoomVal">100%</b></label>
+            <input type="range" id="bgZoom" min="55" max="260" value="100" step="1">
+          </div>
+          <div class="ctl">
+            <label for="bgX">Move left / right <b id="bgXVal">0%</b></label>
+            <input type="range" id="bgX" min="-50" max="50" value="0" step="1">
+          </div>
+          <div class="ctl">
+            <label for="bgY">Move up / down <b id="bgYVal">0%</b></label>
+            <input type="range" id="bgY" min="-50" max="50" value="0" step="1">
+          </div>
+          <div class="ctl">
+            <label for="bgBlur">Blur <b id="bgBlurVal">0</b></label>
+            <input type="range" id="bgBlur" min="0" max="18" value="0" step="1">
+          </div>
+          <div class="ctl">
+            <label for="bgBright">Brightness <b id="bgBrightVal">100%</b></label>
+            <input type="range" id="bgBright" min="40" max="150" value="100" step="1">
+          </div>
+          <div class="ctl">
+            <label for="bgDarken">Darken behind text <b id="bgDarkenVal">25%</b></label>
+            <input type="range" id="bgDarken" min="0" max="80" value="25" step="1">
+          </div>
+          <p class="note">With a video, play or drag the timeline to the scene you like, then press <b>CAPTURE FRAME</b>. That scene becomes the thumbnail background.</p>
+        </div>
+      </section>
+
+      <section>
+        <button class="section-toggle" type="button" aria-expanded="false" aria-controls="styleBody" data-target="styleBody"><span>Style &amp; Sticker</span><span class="arrow">▾</span></button>
+        <div class="section-body" id="styleBody" hidden>
+          <div class="ctl">
+            <label for="fontFamily">Font</label>
+            <select class="select-input" id="fontFamily">
+              <option value="Baloo Da 2">Baloo Da 2 — bold Bangla</option>
+              <option value="Hind Siliguri">Hind Siliguri — clean Bangla</option>
+              <option value="Noto Serif Bengali">Noto Serif Bengali — story feel</option>
+              <option value="Arial Black">Arial Black — English bold</option>
+            </select>
+          </div>
+          <div class="ctl">
+            <div class="color-row">
+              <span class="color-cell">Line 1<input type="color" id="color1" value="#ffffff" aria-label="Line 1 colour"></span>
+              <span class="color-cell">Line 2<input type="color" id="color2" value="#ffd400" aria-label="Line 2 colour"></span>
+              <span class="color-cell">Line 3<input type="color" id="color3" value="#ffffff" aria-label="Line 3 colour"></span>
+            </div>
+          </div>
+          <div class="ctl">
+            <label for="outline">Black outline <b id="outlineVal">14</b></label>
+            <input type="range" id="outline" min="0" max="28" value="14" step="1">
+          </div>
+          <div class="ctl">
+            <label>Highlight last word of line 2</label>
+            <div class="seg" id="highlightSeg">
+              <button type="button" data-value="none">None</button>
+              <button type="button" data-value="yellow-box">Yellow</button>
+              <button type="button" data-value="red-box">Red</button>
+              <button type="button" data-value="red-text">Red text</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label>Sticker</label>
+            <div class="seg stickers" id="stickerSeg">
+              <button type="button" data-value="" aria-label="No sticker">✕</button>
+              <button type="button" data-value="😢" aria-label="Crying face">😢</button>
+              <button type="button" data-value="😱" aria-label="Shocked face">😱</button>
+              <button type="button" data-value="💔" aria-label="Broken heart">💔</button>
+              <button type="button" data-value="🔥" aria-label="Fire">🔥</button>
+              <button type="button" data-value="⚠️" aria-label="Warning">⚠️</button>
+              <button type="button" data-value="❤️" aria-label="Heart">❤️</button>
+            </div>
+          </div>
+          <div class="ctl">
+            <label>Shape</label>
+            <div class="seg" id="shapeSeg">
+              <button type="button" data-value="none">None</button>
+              <button type="button" data-value="arrow">Red arrow</button>
+              <button type="button" data-value="circle">Red circle</button>
+            </div>
+          </div>
+          <button class="reset-btn" id="resetStyleBtn" type="button">Reset style</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<input type="file" id="videoInput" accept="video/*,.mkv,.mov,.webm,.mp4" hidden>
+<input type="file" id="imageInput" accept="image/*" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<\script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var W=1280,H=720;
+var canvas=$("thumbCanvas"),ctx=canvas.getContext("2d");
+var video=$("video");
+var pendingVideo=null,pendingImage=null,imported=false;
+var videoURL=null,imageURL=null,bgImage=null,bgName="";
+var scrubbing=false,autoCaptured=false,currentTemplate=0;
+
+var state={
+  lines:["বড় ছেলের ঘামের টাকার জমি","আইজ ভাগ হইতাছে!",""],
+  colors:["#ffffff","#ffd400","#ffffff"],
+  bannerText:"",bannerPos:"none",bannerColor:"#c81e1e",
+  font:"Baloo Da 2",size:96,textY:50,textX:0,align:"right",lineSpacing:112,
+  fit:"fill",zoom:100,bgX:0,bgY:0,blur:0,bright:100,darken:25,
+  outline:14,highlight:"none",sticker:"",shape:"none"
+};
+
+/* Mostly Bangla emotional-story templates, a few English ones.
+   Clicking one applies its text, colours, layout and extras. */
+var TEMPLATES=[
+ {name:"1 · ঘামের জমি",lines:["বড় ছেলের ঘামের টাকার জমি","আইজ ভাগ হইতাছে!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"right",y:50,size:88,font:"Baloo Da 2",bannerPos:"none",bannerText:"",highlight:"none",sticker:"😢",shape:"none",darken:28,bg:"linear-gradient(140deg,#3b2a16,#141c30 70%)"},
+ {name:"2 · দলিলে নাম নাই",lines:["১৫ বছর বিদেশে","দলিলে নাম নাই!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"left",y:46,size:104,font:"Baloo Da 2",bannerPos:"bottom",bannerText:"সত্যি ঘটনা অবলম্বনে",bannerColor:"#c81e1e",highlight:"red-box",sticker:"😱",shape:"arrow",darken:30,bg:"linear-gradient(140deg,#40202a,#101a2e 70%)"},
+ {name:"3 · মায়ের শেষ চিঠি",lines:["মায়ের শেষ চিঠি","পড়ে কাঁদলাম!",""],colors:["#fdf3d8","#ffffff","#ffd400"],align:"center",y:72,size:100,font:"Noto Serif Bengali",bannerPos:"top",bannerText:"হৃদয় ছোঁয়া গল্প",bannerColor:"#7c2d12",highlight:"none",sticker:"💔",shape:"none",darken:38,bg:"linear-gradient(160deg,#2a2118,#0d1424 75%)"},
+ {name:"4 · বাবার ঘর",lines:["বাবার ঘর","আজ অন্যের!",""],colors:["#ffffff","#ff5252","#ffffff"],align:"right",y:42,size:118,font:"Baloo Da 2",bannerPos:"none",bannerText:"",highlight:"yellow-box",sticker:"",shape:"circle",darken:26,bg:"linear-gradient(140deg,#1e2b1e,#101a2e 70%)"},
+ {name:"5 · প্রবাসীর কষ্ট",lines:["প্রবাসীর কষ্ট","কেউ বোঝে না!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"left",y:58,size:106,font:"Hind Siliguri",bannerPos:"bottom",bannerText:"প্রবাস জীবনের গল্প",bannerColor:"#1d4ed8",highlight:"none",sticker:"😢",shape:"none",darken:32,bg:"linear-gradient(140deg,#12303e,#0d1424 72%)"},
+ {name:"6 · শেষ সম্বল",lines:["শেষ সম্বলটুকুও","কেড়ে নিলো!",""],colors:["#ffd400","#ffffff","#ffffff"],align:"center",y:34,size:102,font:"Baloo Da 2",bannerPos:"none",bannerText:"",highlight:"red-box",sticker:"⚠️",shape:"none",darken:34,bg:"linear-gradient(160deg,#3a1414,#10131f 75%)"},
+ {name:"7 · মা নেই",lines:["মা নেই","ঘরটা খালি!","ফিরে এসে দেখি..."],colors:["#ffffff","#ffd400","#ffffff"],align:"right",y:52,size:108,font:"Noto Serif Bengali",bannerPos:"none",bannerText:"",highlight:"none",sticker:"💔",shape:"none",darken:40,bg:"linear-gradient(140deg,#241a2e,#0b1120 72%)"},
+ {name:"8 · টাকার জন্য",lines:["টাকার জন্য","সম্পর্ক শেষ?",""],colors:["#ffffff","#ff5252","#ffffff"],align:"left",y:44,size:112,font:"Baloo Da 2",bannerPos:"top",bannerText:"শেষ পর্যন্ত দেখুন",bannerColor:"#c81e1e",highlight:"yellow-box",sticker:"😱",shape:"arrow",darken:28,bg:"linear-gradient(140deg,#33270f,#121a2c 72%)"},
+ {name:"9 · ভাইয়ের বিশ্বাস",lines:["ভাইয়ের বিশ্বাস","ভেঙে গেল!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"right",y:64,size:104,font:"Hind Siliguri",bannerPos:"none",bannerText:"",highlight:"red-text",sticker:"",shape:"circle",darken:30,bg:"linear-gradient(140deg,#14283a,#0d1424 72%)"},
+ {name:"10 · সব শেষ",lines:["ফিরে এসে দেখি","সব শেষ!",""],colors:["#ffd400","#ffffff","#ffffff"],align:"center",y:70,size:112,font:"Baloo Da 2",bannerPos:"bottom",bannerText:"কান্না আসবেই",bannerColor:"#7c2d12",highlight:"red-box",sticker:"😢",shape:"none",darken:36,bg:"linear-gradient(160deg,#2e1a10,#0b1120 75%)"},
+ {name:"11 · কষ্টের টাকা",lines:["কষ্টের টাকা","কার পকেটে?",""],colors:["#ffffff","#ffd400","#ffffff"],align:"left",y:50,size:110,font:"Baloo Da 2",bannerPos:"none",bannerText:"",highlight:"yellow-box",sticker:"🔥",shape:"arrow",darken:26,bg:"linear-gradient(140deg,#3a2a0c,#101a2e 70%)"},
+ {name:"12 · শেষ দেখা",lines:["শেষ দেখা","হলো না মায়ের!",""],colors:["#fdf3d8","#ffffff","#ffd400"],align:"right",y:40,size:104,font:"Noto Serif Bengali",bannerPos:"top",bannerText:"মন গভীরে",bannerColor:"#334155",highlight:"none",sticker:"💔",shape:"none",darken:42,bg:"linear-gradient(140deg,#1c2436,#090e1a 72%)"},
+ {name:"13 · বউয়ের চিঠি",lines:["বউয়ের চিঠি","চোখে পানি!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"left",y:66,size:106,font:"Hind Siliguri",bannerPos:"none",bannerText:"",highlight:"none",sticker:"❤️",shape:"none",darken:30,bg:"linear-gradient(140deg,#3a1830,#101a2e 72%)"},
+ {name:"14 · সত্য জানার পর",lines:["সত্য জানার পর","সবাই চুপ!",""],colors:["#ffffff","#ff5252","#ffffff"],align:"center",y:38,size:108,font:"Baloo Da 2",bannerPos:"bottom",bannerText:"শেষে যা হলো...",bannerColor:"#c81e1e",highlight:"yellow-box",sticker:"😱",shape:"circle",darken:34,bg:"linear-gradient(160deg,#33161c,#0b1120 75%)"},
+ {name:"15 · No Name On Deed",lines:["15 YEARS ABROAD","NO NAME ON DEED!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"right",y:48,size:92,font:"Arial Black",bannerPos:"bottom",bannerText:"TRUE STORY",bannerColor:"#c81e1e",highlight:"red-box",sticker:"😱",shape:"arrow",darken:30,bg:"linear-gradient(140deg,#14304a,#0d1424 72%)"},
+ {name:"16 · Mother's Letter",lines:["MOTHER'S LAST LETTER","BROKE MY HEART",""],colors:["#fdf3d8","#ffffff","#ffd400"],align:"center",y:72,size:84,font:"Arial Black",bannerPos:"none",bannerText:"",highlight:"none",sticker:"💔",shape:"none",darken:40,bg:"linear-gradient(160deg,#2a2118,#0b1120 75%)"},
+ {name:"17 · Came Home",lines:["HE CAME HOME","TO NOTHING!",""],colors:["#ffffff","#ff5252","#ffffff"],align:"left",y:46,size:104,font:"Arial Black",bannerPos:"top",bannerText:"EMOTIONAL STORY",bannerColor:"#1d4ed8",highlight:"yellow-box",sticker:"😢",shape:"none",darken:32,bg:"linear-gradient(140deg,#1e2b3a,#0d1424 72%)"},
+ {name:"18 · The Truth",lines:["THE TRUTH","SHOCKED EVERYONE!",""],colors:["#ffd400","#ffffff","#ffffff"],align:"center",y:36,size:96,font:"Arial Black",bannerPos:"bottom",bannerText:"WATCH TILL THE END",bannerColor:"#c81e1e",highlight:"red-box",sticker:"🔥",shape:"circle",darken:34,bg:"linear-gradient(160deg,#3a1414,#0b1120 75%)"},
+ {name:"19 · এটা কী হলো",lines:["এটা কী হলো?!","সবাই অবাক!",""],colors:["#ffd400","#ffffff","#ffffff"],align:"right",y:48,size:112,font:"Baloo Da 2",bannerPos:"none",bannerText:"",highlight:"red-box",sticker:"😱",shape:"circle",darken:30,bg:"linear-gradient(140deg,#3a2a0c,#101a2e 70%)"},
+ {name:"20 · আগে vs পরে",lines:["আগে ছিল রাজা","এখন ফকির!",""],colors:["#ffffff","#ff5252","#ffd400"],align:"center",y:68,size:104,font:"Baloo Da 2",bannerPos:"top",bannerText:"আগে vs পরে",bannerColor:"#1d4ed8",highlight:"yellow-box",sticker:"😢",shape:"none",darken:34,bg:"linear-gradient(160deg,#14304a,#0b1120 75%)"},
+ {name:"21 · ৩০ বছর পর",lines:["৩০ বছর পর","ফিরে এলো!",""],colors:["#ffd400","#ffffff","#ffffff"],align:"left",y:46,size:122,font:"Baloo Da 2",bannerPos:"bottom",bannerText:"অবিশ্বাস্য ঘটনা",bannerColor:"#c81e1e",highlight:"red-box",sticker:"😱",shape:"arrow",darken:28,bg:"linear-gradient(140deg,#33270f,#121a2c 72%)"},
+ {name:"22 · কে করলো",lines:["কে করলো এটা?","জানলে অবাক হবেন!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"right",y:44,size:102,font:"Baloo Da 2",bannerPos:"none",bannerText:"",highlight:"yellow-box",sticker:"⚠️",shape:"arrow",darken:30,bg:"linear-gradient(140deg,#40202a,#101a2e 70%)"},
+ {name:"23 · এখানে দেখুন",lines:["এখানে দেখুন!","লুকানো সত্য",""],colors:["#ff5252","#ffffff","#ffffff"],align:"left",y:62,size:110,font:"Baloo Da 2",bannerPos:"bottom",bannerText:"ভালো করে দেখুন",bannerColor:"#c81e1e",highlight:"none",sticker:"",shape:"circle",darken:26,bg:"linear-gradient(140deg,#1e2b1e,#101a2e 70%)"},
+ {name:"24 · শেষে যা হলো",lines:["শেষে যা হলো","কেউ ভাবেনি!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"center",y:36,size:108,font:"Baloo Da 2",bannerPos:"bottom",bannerText:"শেষ পর্যন্ত দেখুন",bannerColor:"#7c2d12",highlight:"red-box",sticker:"🔥",shape:"arrow",darken:34,bg:"linear-gradient(160deg,#3a1414,#0b1120 75%)"},
+ {name:"25 · ১ কোটি টাকা",lines:["১ কোটি টাকা","কার হাতে গেল?",""],colors:["#ffd400","#ffffff","#ffffff"],align:"right",y:50,size:114,font:"Baloo Da 2",bannerPos:"top",bannerText:"টাকার খেলা",bannerColor:"#166534",highlight:"yellow-box",sticker:"😱",shape:"none",darken:28,bg:"linear-gradient(140deg,#12351f,#0d1424 72%)"},
+ {name:"26 · গোপন সত্য",lines:["গোপন সত্য","ফাঁস হয়ে গেল!",""],colors:["#ffffff","#ff5252","#ffffff"],align:"left",y:48,size:112,font:"Hind Siliguri",bannerPos:"none",bannerText:"",highlight:"red-text",sticker:"⚠️",shape:"circle",darken:36,bg:"linear-gradient(140deg,#241a2e,#0b1120 72%)"},
+ {name:"27 · মা কাঁদছে কেন",lines:["মা কাঁদছে কেন?","কারণ শুনুন!",""],colors:["#fdf3d8","#ffd400","#ffffff"],align:"right",y:54,size:106,font:"Noto Serif Bengali",bannerPos:"bottom",bannerText:"চোখে পানি আসবে",bannerColor:"#7c2d12",highlight:"none",sticker:"😢",shape:"none",darken:40,bg:"linear-gradient(140deg,#2a2118,#0d1424 75%)"},
+ {name:"28 · মিস করবেন না",lines:["মিস করবেন না!","শেষ ১ মিনিট",""],colors:["#ffd400","#ffffff","#ffffff"],align:"center",y:40,size:110,font:"Baloo Da 2",bannerPos:"top",bannerText:"সবচেয়ে বড় চমক",bannerColor:"#c81e1e",highlight:"red-box",sticker:"🔥",shape:"arrow",darken:32,bg:"linear-gradient(160deg,#33161c,#0b1120 75%)"},
+ {name:"29 · Wait For It",lines:["WAIT FOR IT...","SHOCKING END!",""],colors:["#ffffff","#ffd400","#ffffff"],align:"left",y:48,size:100,font:"Arial Black",bannerPos:"bottom",bannerText:"DON'T SKIP",bannerColor:"#c81e1e",highlight:"red-box",sticker:"😱",shape:"arrow",darken:30,bg:"linear-gradient(140deg,#14304a,#0d1424 72%)"},
+ {name:"30 · Before vs After",lines:["BEFORE vs AFTER","YOU WON'T BELIEVE!",""],colors:["#ffd400","#ffffff","#ffffff"],align:"center",y:68,size:88,font:"Arial Black",bannerPos:"top",bannerText:"BEFORE / AFTER",bannerColor:"#1d4ed8",highlight:"yellow-box",sticker:"🔥",shape:"circle",darken:34,bg:"linear-gradient(160deg,#1e2b3a,#0b1120 75%)"}
+];
+
+var toastTimer=null;
+function toast(msg){
+  var el=$("toast");el.textContent=msg;el.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("on")},3200);
+}
+function fmt(t){
+  if(!isFinite(t)||t<0)t=0;
+  var m=Math.floor(t/60),s=Math.floor(t%60);
+  return m+":"+(s<10?"0":"")+s;
+}
+
+/* ---------------- drawing ---------------- */
+function fontString(size,weight){
+  return (weight||800)+" "+size+"px \""+state.font+"\",\"Hind Siliguri\",\"Noto Sans Bengali\",sans-serif";
+}
+function drawBackground(){
+  var grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,"#16233c");grad.addColorStop(1,"#05080f");
+  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  if(!bgImage)return;
+  var iw=bgImage.naturalWidth||bgImage.width,ih=bgImage.naturalHeight||bgImage.height;
+  if(!iw||!ih)return;
+  function drawOne(mode,extraBlur,extraDark){
+    var dw,dh;
+    if(mode==="stretch"){dw=W;dh=H;}
+    else{
+      var scale=(mode==="fit"?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih))*(state.zoom/100);
+      dw=iw*scale;dh=ih*scale;
+    }
+    var dx=(W-dw)/2+(state.bgX/100)*W;
+    var dy=(H-dh)/2+(state.bgY/100)*H;
+    ctx.save();
+    try{ctx.filter="blur("+(state.blur+extraBlur)+"px) brightness("+state.bright+"%) saturate(108%)";}catch(e){}
+    /* Grow slightly when blurred so soft edges never show the backdrop. */
+    var pad=(state.blur+extraBlur)*2;
+    ctx.drawImage(bgImage,dx-pad,dy-pad,dw+pad*2,dh+pad*2);
+    ctx.restore();
+    if(extraDark){ctx.fillStyle="rgba(0,0,0,"+extraDark+")";ctx.fillRect(0,0,W,H);}
+  }
+  if(state.fit==="fit"){
+    /* Blurred filled backdrop behind a fitted picture, like a TV frame. */
+    var keepZoom=state.zoom,keepX=state.bgX,keepY=state.bgY;
+    state.zoom=100;state.bgX=0;state.bgY=0;
+    drawOne("fill",16,.35);
+    state.zoom=keepZoom;state.bgX=keepX;state.bgY=keepY;
+    drawOne("fit",0,0);
+  }else{
+    drawOne(state.fit,0,0);
+  }
+  if(state.darken>0){
+    ctx.fillStyle="rgba(0,0,0,"+(state.darken/100)+")";
+    ctx.fillRect(0,0,W,H);
+  }
+  /* Extra shade on the text side keeps big text readable on any scene. */
+  var side=null;
+  if(state.align==="left"){side=ctx.createLinearGradient(0,0,W*.78,0);side.addColorStop(0,"rgba(0,0,0,.42)");side.addColorStop(1,"rgba(0,0,0,0)");}
+  if(state.align==="right"){side=ctx.createLinearGradient(W,0,W*.22,0);side.addColorStop(0,"rgba(0,0,0,.42)");side.addColorStop(1,"rgba(0,0,0,0)");}
+  if(side){ctx.fillStyle=side;ctx.fillRect(0,0,W,H);}
+  var vg=ctx.createLinearGradient(0,H*.55,0,H);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.35)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function roundRect(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawBanner(){
+  if(state.bannerPos==="none"||!state.bannerText.trim())return;
+  var bh=92,by=state.bannerPos==="top"?0:H-bh;
+  ctx.fillStyle=state.bannerColor||"#c81e1e";
+  ctx.fillRect(0,by,W,bh);
+  ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(0,by,W,4);
+  var size=54;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  do{
+    ctx.font="800 "+size+"px \"Baloo Da 2\",\"Hind Siliguri\",sans-serif";
+    if(ctx.measureText(state.bannerText).width<=W-90)break;
+    size-=3;
+  }while(size>24);
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=8;ctx.shadowOffsetY=3;
+  ctx.fillStyle="#ffffff";
+  ctx.fillText(state.bannerText,W/2,by+bh/2+2);
+  ctx.restore();
+}
+function stickerSpot(){
+  var x=state.align==="right"?150:state.align==="left"?W-150:W-150;
+  var y=state.bannerPos==="top"?235:150;
+  if(state.align==="center")y=state.textY>55?150:H-150;
+  return {x:x,y:y};
+}
+function drawShapeAndSticker(){
+  var spot=stickerSpot();
+  if(state.shape==="circle"){
+    ctx.save();
+    ctx.strokeStyle="#e11d1d";ctx.lineWidth=13;
+    ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=10;
+    ctx.beginPath();ctx.ellipse(spot.x,spot.y,112,92,-.12,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+  if(state.shape==="arrow"){
+    var dir=state.align==="right"?1:-1;
+    var x1=spot.x+dir*70,y1=spot.y+96,x2=spot.x+dir*265,y2=y1+58;
+    ctx.save();
+    ctx.strokeStyle="#e11d1d";ctx.fillStyle="#e11d1d";ctx.lineWidth=26;ctx.lineCap="round";
+    ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=10;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo(x1+dir*105,y1-18,x2,y2);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2+dir*52,y2+16);ctx.lineTo(x2-dir*26,y2-34);ctx.lineTo(x2-dir*10,y2+42);
+    ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+  if(state.sticker){
+    ctx.save();
+    ctx.font="148px \"Segoe UI Emoji\",\"Apple Color Emoji\",\"Noto Color Emoji\",sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=16;ctx.shadowOffsetY=6;
+    ctx.fillText(state.sticker,spot.x,spot.y);
+    ctx.restore();
+  }
+}
+function drawText(){
+  var lines=[];
+  state.lines.forEach(function(text,i){
+    text=(text||"").trim();
+    if(text)lines.push({text:text,index:i,scale:i===2?.68:1});
+  });
+  if(!lines.length)return;
+  var maxW=state.align==="center"?W-110:W*.66;
+  var size=state.size;
+  function measureAll(s){
+    return lines.map(function(line){
+      ctx.font=fontString(s*line.scale);
+      return ctx.measureText(line.text).width;
+    });
+  }
+  var widths=measureAll(size),widest=Math.max.apply(null,widths);
+  if(widest>maxW){size=Math.max(30,size*maxW/widest);widths=measureAll(size);}
+  var lineH=size*(state.lineSpacing/100);
+  var totalH=lineH*(lines.length-1)+size;
+  var centerY=(state.textY/100)*H;
+  if(state.bannerPos==="top")centerY=Math.max(centerY,92+totalH/2+18);
+  if(state.bannerPos==="bottom")centerY=Math.min(centerY,H-92-totalH/2-18);
+  var anchorX=state.align==="left"?54:state.align==="right"?W-54:W/2;
+  anchorX+=(state.textX/100)*W;
+  ctx.textBaseline="middle";
+  lines.forEach(function(line,li){
+    var lineSize=size*line.scale;
+    var y=centerY-totalH/2+size/2+li*lineH;
+    ctx.font=fontString(lineSize);
+    var words=line.text.split(/\s+/);
+    var spaceW=ctx.measureText(" ").width;
+    var wordWidths=words.map(function(w){return ctx.measureText(w).width});
+    var totalW=wordWidths.reduce(function(a,b){return a+b},0)+spaceW*(words.length-1);
+    var x=state.align==="left"?anchorX:state.align==="right"?anchorX-totalW:anchorX-totalW/2;
+    var highlightLine=lines.length>1?1:0;
+    words.forEach(function(word,wi){
+      var isHi=state.highlight!=="none"&&li===highlightLine&&wi===words.length-1&&words.length>1;
+      if(isHi&&(state.highlight==="yellow-box"||state.highlight==="red-box")){
+        ctx.save();
+        ctx.fillStyle=state.highlight==="yellow-box"?"#ffd400":"#e11d1d";
+        ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+        roundRect(x-lineSize*.12,y-lineSize*.56,wordWidths[wi]+lineSize*.24,lineSize*1.12,lineSize*.16);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.textAlign="left";
+      ctx.lineJoin="round";ctx.miterLimit=2;
+      ctx.shadowColor="rgba(0,0,0,.72)";ctx.shadowBlur=16;ctx.shadowOffsetY=6;
+      if(state.outline>0){
+        ctx.strokeStyle="#000000";
+        ctx.lineWidth=state.outline*(lineSize/96)*2;
+        ctx.strokeText(word,x,y);
+      }
+      ctx.fillStyle=isHi&&state.highlight==="yellow-box"?"#111111":
+        isHi&&state.highlight==="red-box"?"#ffffff":
+        isHi&&state.highlight==="red-text"?"#ff2d2d":state.colors[line.index];
+      ctx.fillText(word,x,y);
+      ctx.restore();
+      x+=wordWidths[wi]+spaceW;
+    });
+  });
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  drawShapeAndSticker();
+  drawText();
+  drawBanner();
+}
+
+/* ---------------- controls ---------------- */
+function setSeg(id,value){
+  $(id).querySelectorAll("button").forEach(function(b){
+    b.classList.toggle("selected",b.getAttribute("data-value")===String(value));
+  });
+}
+function bindSeg(id,apply){
+  $(id).querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      setSeg(id,b.getAttribute("data-value"));
+      apply(b.getAttribute("data-value"));
+      draw();
+    });
+  });
+}
+function syncControls(){
+  $("line1").value=state.lines[0];$("line2").value=state.lines[1];$("line3").value=state.lines[2];
+  $("bannerText").value=state.bannerText;
+  $("color1").value=state.colors[0];$("color2").value=state.colors[1];$("color3").value=state.colors[2];
+  $("fontFamily").value=state.font;
+  var ranges=[
+    ["fontSize",state.size,"fontSizeVal",state.size],
+    ["textY",state.textY,"textYVal",state.textY+"%"],
+    ["textX",state.textX,"textXVal",state.textX+"%"],
+    ["lineSpacing",state.lineSpacing,"lineSpacingVal",state.lineSpacing+"%"],
+    ["bgZoom",state.zoom,"bgZoomVal",state.zoom+"%"],
+    ["bgX",state.bgX,"bgXVal",state.bgX+"%"],
+    ["bgY",state.bgY,"bgYVal",state.bgY+"%"],
+    ["bgBlur",state.blur,"bgBlurVal",state.blur],
+    ["bgBright",state.bright,"bgBrightVal",state.bright+"%"],
+    ["bgDarken",state.darken,"bgDarkenVal",state.darken+"%"],
+    ["outline",state.outline,"outlineVal",state.outline]
+  ];
+  ranges.forEach(function(r){$(r[0]).value=r[1];$(r[2]).textContent=r[3];});
+  setSeg("alignSeg",state.align);setSeg("bannerSeg",state.bannerPos);
+  setSeg("fitSeg",state.fit);setSeg("highlightSeg",state.highlight);
+  setSeg("stickerSeg",state.sticker);setSeg("shapeSeg",state.shape);
+}
+function bindRange(id,valId,apply,suffix){
+  $(id).addEventListener("input",function(){
+    var v=Number(this.value);apply(v);
+    $(valId).textContent=v+(suffix||"");
+    draw();
+  });
+}
+["line1","line2","line3"].forEach(function(id,i){
+  $(id).addEventListener("input",function(){state.lines[i]=this.value;draw();});
+});
+$("bannerText").addEventListener("input",function(){state.bannerText=this.value;draw();});
+["color1","color2","color3"].forEach(function(id,i){
+  $(id).addEventListener("input",function(){state.colors[i]=this.value;draw();});
+});
+$("fontFamily").addEventListener("change",function(){state.font=this.value;draw();});
+bindRange("fontSize","fontSizeVal",function(v){state.size=v});
+bindRange("textY","textYVal",function(v){state.textY=v},"%");
+bindRange("textX","textXVal",function(v){state.textX=v},"%");
+bindRange("lineSpacing","lineSpacingVal",function(v){state.lineSpacing=v},"%");
+bindRange("bgZoom","bgZoomVal",function(v){state.zoom=v},"%");
+bindRange("bgX","bgXVal",function(v){state.bgX=v},"%");
+bindRange("bgY","bgYVal",function(v){state.bgY=v},"%");
+bindRange("bgBlur","bgBlurVal",function(v){state.blur=v});
+bindRange("bgBright","bgBrightVal",function(v){state.bright=v},"%");
+bindRange("bgDarken","bgDarkenVal",function(v){state.darken=v},"%");
+bindRange("outline","outlineVal",function(v){state.outline=v});
+bindSeg("alignSeg",function(v){state.align=v});
+bindSeg("bannerSeg",function(v){state.bannerPos=v});
+bindSeg("fitSeg",function(v){state.fit=v});
+bindSeg("highlightSeg",function(v){state.highlight=v});
+bindSeg("stickerSeg",function(v){state.sticker=v});
+bindSeg("shapeSeg",function(v){state.shape=v});
+
+/* Dropdown sections, like Voice Editor: only one option group is
+   open at a time. Clicking a closed group opens it and closes the
+   others; clicking the open group closes it. All start closed. */
+document.querySelectorAll(".section-toggle").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var wasOpen=btn.getAttribute("aria-expanded")==="true";
+    document.querySelectorAll(".section-toggle").forEach(function(other){
+      other.setAttribute("aria-expanded","false");
+      $(other.getAttribute("data-target")).hidden=true;
+    });
+    if(!wasOpen){
+      btn.setAttribute("aria-expanded","true");
+      $(btn.getAttribute("data-target")).hidden=false;
+    }
+  });
+});
+
+/* ---------------- templates ---------------- */
+function applyTemplate(index,announce){
+  var t=TEMPLATES[index];if(!t)return;
+  currentTemplate=index;
+  state.lines=t.lines.slice();state.colors=t.colors.slice();
+  state.align=t.align;state.textY=t.y;state.textX=0;state.size=t.size;state.font=t.font;
+  state.bannerPos=t.bannerPos;state.bannerText=t.bannerText||"";
+  state.bannerColor=t.bannerColor||"#c81e1e";
+  state.highlight=t.highlight;state.sticker=t.sticker;state.shape=t.shape;
+  state.darken=t.darken;state.outline=14;state.lineSpacing=112;
+  document.querySelectorAll(".template").forEach(function(el,i){
+    el.classList.toggle("selected",i===index);
+  });
+  syncControls();draw();
+  if(announce)toast("Template applied — now edit the text if you like.");
+}
+function buildTemplates(){
+  var box=$("templates");
+  TEMPLATES.forEach(function(t,i){
+    var b=document.createElement("button");
+    b.type="button";b.className="template"+(i===0?" selected":"");
+    b.setAttribute("aria-label","Apply template "+t.name);
+    var sample=document.createElement("span");
+    sample.className="sample "+t.align;
+    sample.style.background=t.bg;
+    t.lines.forEach(function(line,li){
+      if(!line)return;
+      var s=document.createElement("span");
+      s.textContent=line;s.style.color=t.colors[li];
+      if(li===2)s.style.fontSize="11px";
+      sample.appendChild(s);
+    });
+    b.appendChild(sample);
+    if(t.bannerPos!=="none"&&t.bannerText){
+      var strip=document.createElement("span");
+      strip.className="banner-strip";strip.textContent=t.bannerText;
+      strip.style.background=t.bannerColor||"#c81e1e";
+      if(t.bannerPos==="top")b.insertBefore(strip,sample);else b.appendChild(strip);
+    }
+    var name=document.createElement("span");
+    name.className="name";name.textContent=t.name;
+    b.appendChild(name);
+    b.addEventListener("click",function(){applyTemplate(i,true)});
+    box.appendChild(b);
+  });
+}
+$("resetStyleBtn").addEventListener("click",function(){
+  state.fit="fill";state.zoom=100;state.bgX=0;state.bgY=0;state.blur=0;
+  state.bright=100;state.textX=0;
+  applyTemplate(currentTemplate,false);
+  toast("Style reset to the selected template.");
+});
+
+/* ---------------- files: video capture + image ---------------- */
+function updateImport(){
+  $("chooseVideoBtn").classList.toggle("ready",!!pendingVideo);
+  $("chooseImageBtn").classList.toggle("ready",!!pendingImage);
+  $("videoFileLabel").textContent=pendingVideo?pendingVideo.name:"No video chosen yet";
+  $("imageFileLabel").textContent=pendingImage?pendingImage.name:"No image chosen yet";
+  $("createBtn").disabled=!(pendingVideo||pendingImage);
+}
+function setPending(file){
+  if(!file)return;
+  var isVideo=file.type.indexOf("video")===0||/\.(mp4|webm|mov|mkv|m4v)$/i.test(file.name);
+  var isImage=file.type.indexOf("image")===0||/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+  if(isVideo){pendingVideo=file;pendingImage=null;}
+  else if(isImage){pendingImage=file;pendingVideo=null;}
+  else{toast("Please choose a video or an image file.");return;}
+  updateImport();
+  if(imported)loadChosen();
+  else toast((isVideo?"Video":"Image")+" chosen — press CREATE THUMBNAIL.");
+}
+function loadImageFile(file){
+  if(imageURL)URL.revokeObjectURL(imageURL);
+  imageURL=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    bgImage=img;bgName=file.name;draw();
+    toast("Image set as the thumbnail background.");
+  };
+  img.onerror=function(){toast("That image could not be opened. Try PNG or JPG.");};
+  img.src=imageURL;
+}
+function loadVideoFile(file){
+  if(videoURL)URL.revokeObjectURL(videoURL);
+  videoURL=URL.createObjectURL(file);
+  autoCaptured=false;captureCount=0;capturing=false;pendingSeek=null;
+  $("captureBtn").disabled=false;
+  $("captureLabel").textContent="Capture Frame";
+  $("captureHint").textContent="Play or drag the timeline to any scene, then capture. You can capture again and again — every capture replaces the background.";
+  $("videoStrip").hidden=false;
+  video.src=videoURL;
+  video.load();
+}
+function loadChosen(){
+  if(pendingImage){
+    $("videoStrip").hidden=true;
+    video.pause();
+    loadImageFile(pendingImage);
+  }else if(pendingVideo){
+    loadVideoFile(pendingVideo);
+  }
+}
+$("chooseVideoBtn").addEventListener("click",function(){$("videoInput").click()});
+$("chooseImageBtn").addEventListener("click",function(){$("imageInput").click()});
+$("changeVideoBtn").addEventListener("click",function(){$("videoInput").click()});
+$("changeImageBtn").addEventListener("click",function(){$("imageInput").click()});
+$("videoInput").addEventListener("change",function(){
+  if(this.files&&this.files[0])setPending(this.files[0]);
+  this.value="";
+});
+$("imageInput").addEventListener("change",function(){
+  if(this.files&&this.files[0])setPending(this.files[0]);
+  this.value="";
+});
+$("createBtn").addEventListener("click",function(){
+  if(!pendingVideo&&!pendingImage)return;
+  imported=true;
+  document.body.classList.add("imported");
+  $("importPanel").hidden=true;
+  $("sidePanel").hidden=false;
+  loadChosen();
+  draw();
+});
+["dragenter","dragover"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    e.preventDefault();
+    $("importPanel").classList.add("dragging");
+    $("stageWrap").classList.add("dragging");
+  });
+});
+["dragleave","drop"].forEach(function(ev){
+  document.addEventListener(ev,function(e){
+    e.preventDefault();
+    $("importPanel").classList.remove("dragging");
+    $("stageWrap").classList.remove("dragging");
+  });
+});
+document.addEventListener("drop",function(e){
+  var file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(file)setPending(file);
+});
+
+/* Capture the exact video frame on screen as the background.
+   Repeatable any number of times: play or seek to another scene
+   and capture again — the new frame replaces the background.
+   Two things used to make it look like capture worked only once:
+   (1) capturing while a seek was still loading drew the OLD frame,
+   so the background never seemed to change; (2) dragging the
+   timeline fired a seek on every tiny move, which jams seeking
+   on long videos so the picture stops updating. So seeks are
+   queued (only one at a time, latest target wins) and a capture
+   waits for the seek to finish before drawing. */
+var captureCount=0,capturing=false,pendingSeek=null;
+function seekTarget(){
+  return pendingSeek!==null?pendingSeek:video.currentTime;
+}
+function seekTo(t){
+  if(!isFinite(t))return;
+  t=Math.max(0,Math.min(video.duration||t,t));
+  $("videoTime").textContent=fmt(t)+" / "+fmt(video.duration);
+  if(video.seeking){pendingSeek=t;return;}
+  pendingSeek=null;
+  try{video.currentTime=t;}catch(e){}
+}
+function drawCapture(){
+  var scale=Math.min(1,1920/video.videoWidth);
+  var shot=document.createElement("canvas");
+  shot.width=Math.round(video.videoWidth*scale);
+  shot.height=Math.round(video.videoHeight*scale);
+  shot.getContext("2d").drawImage(video,0,0,shot.width,shot.height);
+  bgImage=shot;bgName="captured-frame";
+  draw();
+}
+function finishCapture(announce,auto){
+  capturing=false;
+  $("captureBtn").disabled=false;
+  captureCount++;
+  $("captureLabel").textContent="Capture Frame Again";
+  $("captureHint").textContent="Captured "+captureCount+(captureCount===1?" time":" times")+" — play or drag the timeline to another scene and capture again, as many times as you like.";
+  if(auto)toast("First scene captured. Play the video and press CAPTURE FRAME AGAIN on the scene you like — as many times as you like.");
+  else if(announce)toast("Frame captured at "+fmt(video.currentTime)+" — it is now the background. Capture again any time.");
+}
+function requestCapture(announce,auto){
+  if(capturing)return;
+  if(!video.videoWidth||!video.videoHeight){
+    if(announce)toast("Wait for the video to load, then capture the frame.");
+    return;
+  }
+  capturing=true;
+  $("captureBtn").disabled=true;
+  var waited=0;
+  (function waitReady(){
+    var busy=video.seeking||pendingSeek!==null||video.readyState<2;
+    if(busy&&waited<6000){
+      waited+=120;
+      setTimeout(waitReady,120);
+      return;
+    }
+    try{drawCapture();}catch(e){
+      capturing=false;$("captureBtn").disabled=false;
+      toast("That frame could not be captured. Play a little, then capture again.");
+      return;
+    }
+    finishCapture(announce,auto);
+  })();
+}
+$("captureBtn").addEventListener("click",function(){
+  video.pause();
+  requestCapture(true,false);
+});
+video.addEventListener("loadedmetadata",function(){
+  $("videoTime").textContent=fmt(video.currentTime)+" / "+fmt(video.duration);
+  if(video.duration>0.2)seekTo(Math.min(0.1,video.duration/2));
+});
+video.addEventListener("loadeddata",function(){
+  if(!autoCaptured){
+    autoCaptured=true;
+    requestCapture(false,true);
+  }
+});
+video.addEventListener("seeked",function(){
+  if(pendingSeek!==null){
+    var t=pendingSeek;pendingSeek=null;
+    if(Math.abs(t-video.currentTime)>0.05){seekTo(t);return;}
+  }
+  $("videoTime").textContent=fmt(video.currentTime)+" / "+fmt(video.duration);
+  updatePlayUI();
+});
+video.addEventListener("error",function(){
+  if(videoURL)toast("This video format could not be opened in the browser. MP4 or WebM works best.");
+});
+function updatePlayUI(){
+  $("playLabel").textContent=video.paused?"Play":"Pause";
+  if(pendingSeek===null)
+    $("videoTime").textContent=fmt(video.currentTime)+" / "+fmt(video.duration);
+  if(!scrubbing&&!video.seeking&&pendingSeek===null&&video.duration>0){
+    $("seekBar").value=Math.round(video.currentTime/video.duration*1000);
+  }
+}
+video.addEventListener("play",updatePlayUI);
+video.addEventListener("pause",updatePlayUI);
+video.addEventListener("ended",updatePlayUI);
+video.addEventListener("timeupdate",updatePlayUI);
+function togglePlay(){
+  if(video.paused){
+    if(video.ended)seekTo(0);
+    var pr=video.play();
+    if(pr&&pr.catch)pr.catch(function(){toast("Press play on the video to start it.");});
+  }else video.pause();
+}
+video.addEventListener("click",togglePlay);
+$("playBtn").addEventListener("click",togglePlay);
+$("backBtn").addEventListener("click",function(){seekTo(seekTarget()-5);});
+$("fwdBtn").addEventListener("click",function(){seekTo(seekTarget()+5);});
+$("seekBar").addEventListener("input",function(){
+  scrubbing=true;
+  if(video.duration>0)seekTo(Number(this.value)/1000*video.duration);
+});
+$("seekBar").addEventListener("change",function(){
+  scrubbing=false;
+  if(video.duration>0)seekTo(Number(this.value)/1000*video.duration);
+  updatePlayUI();
+});
+
+/* ---------------- download 1280x720 PNG / JPG ---------------- */
+function download(kind){
+  draw();
+  var type=kind==="jpg"?"image/jpeg":"image/png";
+  function save(blob){
+    if(!blob){toast("Download failed in this browser. Try PNG.");return;}
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="thumbnail-1280x720."+kind;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    toast("Thumbnail downloaded — 1280 × 720 "+kind.toUpperCase()+".");
+  }
+  if(canvas.toBlob)canvas.toBlob(save,type,0.92);
+  else{
+    var a=document.createElement("a");
+    a.href=canvas.toDataURL(type,0.92);
+    a.download="thumbnail-1280x720."+kind;
+    document.body.appendChild(a);a.click();a.remove();
+  }
+}
+$("downloadPngBtn").addEventListener("click",function(){download("png")});
+$("downloadJpgBtn").addEventListener("click",function(){download("jpg")});
+
+/* ---------------- start ---------------- */
+buildTemplates();
+applyTemplate(0,false);
+updateImport();
+draw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+})();
+<\/script>
+</body>
+</html>
+</script>
+
 <script>
 (function () {
   "use strict";
@@ -11918,6 +12930,7 @@ updateStatus();
     audio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5v5h3l4.5 4v-13L6.5 9.5h-3z"/><path d="M14.5 9.3a4 4 0 0 1 0 5.4M17.2 6.8a7.6 7.6 0 0 1 0 10.4"/></svg>',
     srt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 11h5M9 14.5h3.2"/><circle cx="16.2" cy="17.2" r="4.1" fill="#0d1424"/><path d="M16.2 14.9v2.3l1.6 1"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" stroke="none"/><path d="M6 16.8h4M13.5 16.8H18"/></svg>',
+    thumbnail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5-5 3.5 3.5L16 13l4 5"/></svg>',
     settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>',
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
@@ -11959,7 +12972,7 @@ updateStatus();
     },
     {
       id: "srt",
-      name: "SRT File Generator",
+      name: "SRT Generator",
       tagline: "Audio + script in, timed .srt captions out",
       desc: "Choose your audio, paste the script, and generate captions timed to the voice. Edit each line while listening.",
       chips: ["Audio + script", "Max 6 words a line"],
@@ -11978,6 +12991,17 @@ updateStatus();
       icon: "video",
       accent: "#38bdf8",
       sourceId: "src-video"
+    },
+    {
+      id: "thumbnail",
+      name: "Thumbnail Creator",
+      tagline: "",
+      desc: "Choose your video and capture the best scene, or use an image as the background. Pick from Bangla and English thumbnail templates, edit the big text, then download a 1280 by 720 PNG or JPG thumbnail.",
+      chips: ["Video frame capture", "Bangla templates", "1280 × 720 PNG / JPG"],
+      keywords: "thumbnail creator create youtube thumb image picture photo video screenshot capture frame bangla bengali english template templates text download png jpg 1280 720",
+      icon: "thumbnail",
+      accent: "#38bdf8",
+      sourceId: "src-thumbnail"
     }
   ];
 
@@ -12335,12 +13359,11 @@ updateStatus();
     $("toolBarIcon").style.color = tool.accent;
     $("toolBarTitle").textContent = tool.name;
     $("toolBarSub").textContent = tool.tagline;
-    /* No small text under the Script Editor, Video Caption or SRT
-       File Generator titles. Video Caption's big EXPORT VIDEO WITH
+    /* No small text under the Script Editor, Video Caption or SRT Generator titles. Video Caption's big EXPORT VIDEO WITH
        CAPTIONS button lives inside that tool, at the top of its side
        panel above the caption styles, and only appears after files
        are imported. */
-    $("toolBarSub").hidden = tool.id === "script" || tool.id === "video" || tool.id === "srt" || tool.id === "voice";
+    $("toolBarSub").hidden = tool.id === "script" || tool.id === "video" || tool.id === "srt" || tool.id === "voice" || tool.id === "thumbnail";
   }
 
   /* A full-screen popup — Text to Speech VOICE & MODEL / VOICE
