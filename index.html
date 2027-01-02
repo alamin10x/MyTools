@@ -273,6 +273,14 @@
   .tool-bar p:empty{display:none}
   .tool-bar-text{min-width:0}
   .tool-bar-spacer{flex:1}
+  .tool-bar-back{
+    flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    padding:0 16px;border-radius:11px;border:1px solid rgba(56,189,248,.55);
+    background:rgba(47,123,255,.14);color:#d6ecff;font-size:12.5px;font-weight:750;
+    letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+  }
+  .tool-bar-back:hover{background:rgba(47,123,255,.24);color:#fff}
+  .tool-bar-back svg{width:16px;height:16px;flex:none;color:var(--accent2)}
   .frame-wrap{flex:1;min-height:0;position:relative;background:var(--bg2)}
   .frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg2)}
   /* Full-screen popup (Text to Speech VOICE & MODEL / VOICE CLONE /
@@ -488,6 +496,10 @@
             <p id="toolBarSub"></p>
           </div>
           <div class="tool-bar-spacer"></div>
+          <button class="tool-bar-back" id="toolBarBackBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Back to Script Editor
+          </button>
         </div>
         <div class="frame-wrap" id="frameWrap">
           <div class="frame-loading" id="frameLoading" hidden><div><div class="spinner"></div>Opening tool...</div></div>
@@ -673,6 +685,27 @@
   .tool-btn:hover:not(:disabled){background:rgba(47,123,255,.16);border-color:rgba(56,189,248,.45);color:#fff}
   .tool-btn:disabled{opacity:.32;cursor:default}
   .tool-sep{width:1px;height:16px;background:var(--line2);flex:none;margin:0 4px}
+  /* Typing language switch in the toolbar: বাংলা turns the
+     English keyboard into Banglish phonetic typing (Amar writes
+     আমার), English types normal English letters. */
+  .typing-toggle{
+    display:inline-flex;flex:none;border:1px solid var(--line2);
+    border-radius:9px;overflow:hidden;margin-left:4px;
+  }
+  .typing-btn{
+    height:28px;padding:0 11px;border:0;background:transparent;
+    color:var(--muted);font-size:12.5px;font-weight:750;white-space:nowrap;
+  }
+  .typing-btn:hover{color:#fff}
+  .typing-btn.active{background:var(--accent);color:#fff}
+  /* Auto-save state beside the switch: the script saves itself
+     in this browser on every edit and comes back on reopen. */
+  .autosave-state{
+    flex:none;font-size:12px;color:var(--muted);white-space:nowrap;
+    padding:0 2px 0 10px;font-variant-numeric:tabular-nums;
+  }
+  .autosave-state.saved{color:var(--ok)}
+  .autosave-state.error{color:#fca5a5}
   /* Live text count at the top right of the box header. */
   .text-count{
     margin-left:auto;padding:0 4px 0 12px;flex:none;white-space:nowrap;
@@ -779,6 +812,12 @@
   }
   .side-btn.teleprompter:hover{background:rgba(47,123,255,.24);color:#fff}
   .side-btn.teleprompter svg{color:var(--accent2)}
+  .side-btn.srt-gen{
+    background:rgba(47,123,255,.14);border-color:rgba(56,189,248,.55);color:#d6ecff;
+    min-height:50px;text-align:center;line-height:1.35;
+  }
+  .side-btn.srt-gen:hover{background:rgba(47,123,255,.24);color:#fff}
+  .side-btn.srt-gen svg{color:var(--accent2)}
   .status{
     margin:auto 0 0;padding:11px 13px;border-radius:11px;flex:none;
     background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.22);
@@ -886,6 +925,7 @@
     .side-btn{min-height:46px;padding:0 10px;font-size:12.5px}
     .side-btn.download,.side-btn.tags{min-height:50px}
     .side-btn.teleprompter{grid-column:1 / -1;min-height:50px}
+    .side-btn.srt-gen{grid-column:1 / -1;min-height:50px}
     .status{grid-column:1 / -1}
     .status{margin-top:0}
     .editor-col{padding-bottom:26px}
@@ -930,6 +970,15 @@
         <button class="tool-btn" id="toolbarCopyBtn" type="button" title="Copy" aria-label="Copy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <span class="typing-toggle" role="group" aria-label="Typing language">
+          <button class="typing-btn" id="typeBnBtn" type="button" aria-pressed="true"
+            title="Bangla typing: type Amar on the English keyboard, it writes আমার (Ctrl+.)">বাংলা</button>
+          <button class="typing-btn" id="typeEnBtn" type="button" aria-pressed="false"
+            title="English typing: normal English letters (Ctrl+.)">English</button>
+        </span>
+        <span class="autosave-state" id="autosaveState"
+          title="Your script saves automatically in this browser and comes back when you reopen">Auto-save on</span>
         <span class="text-count" id="textCount" title="Characters and words in the box"><b>0</b> characters &middot; <b>0</b> words</span>
       </div>
       <div class="script-body">
@@ -973,6 +1022,11 @@
     <button class="side-btn teleprompter" id="teleprompterBtn" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 8.5h10M7 12h6.5"/><path d="m10.5 20.5 1.5-3.5 1.5 3.5M8.5 20.5h7"/></svg>
       Teleprompter
+    </button>
+    <button class="side-btn srt-gen" id="srtGenBtn" type="button"
+      title="Open the SRT Generator: audio + script in, timed .srt captions out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/><path d="M9 11h5M9 14.5h3.2"/><circle cx="16.2" cy="17.2" r="4.1" fill="#0d1424"/><path d="M16.2 14.9v2.3l1.6 1"/></svg>
+      SRT Generator
     </button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
   </div>
@@ -1672,6 +1726,928 @@
   var status = document.getElementById("status");
   var textCount = document.getElementById("textCount");
 
+  /* ---------- Banglish typing + auto-save ----------
+     বাংলা typing mode turns the laptop/desktop English keyboard
+     into Avro-style phonetic Bengali: type Amar and আমার appears,
+     tumi writes তুমি, bhalo writes ভালো. The বাংলা / English
+     switch in the toolbar (or Ctrl+.) chooses the mode, and the
+     choice is remembered. English mode types normal English, so
+     tags and English lines stay easy.
+     Auto-save: the script text is saved in this browser on every
+     edit and restored when the tool is reopened — closing the
+     browser, reloading, or pressing the tool in the menu again
+     (which resets the tool) brings the script back exactly as it
+     was left. Deleting the text deletes the saved copy too. */
+  var SCRIPT_SAVE_KEY = "myToolsDashboard.scriptEditor.script.v1";
+  var TYPING_MODE_KEY = "myToolsDashboard.scriptEditor.typingMode.v1";
+  var autosaveState = document.getElementById("autosaveState");
+  var typeBnBtn = document.getElementById("typeBnBtn");
+  var typeEnBtn = document.getElementById("typeEnBtn");
+  var typingMode = "bn";
+  var autosaveOk = true;
+
+  function storeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+      return window.localStorage.getItem(key) === value;
+    } catch (e) { return false; }
+  }
+  function saveScript() {
+    var ok = storeSet(SCRIPT_SAVE_KEY, box.value);
+    autosaveOk = ok;
+    if (!autosaveState) return;
+    if (!ok) {
+      autosaveState.textContent = "Auto-save blocked";
+      autosaveState.className = "autosave-state error";
+      autosaveState.title = "This browser blocked saving, so the script will not come back after closing. Download the TXT to keep it.";
+      return;
+    }
+    var now = new Date();
+    var hh = now.getHours(), mm = now.getMinutes();
+    var ampm = hh >= 12 ? "PM" : "AM";
+    hh = hh % 12 || 12;
+    autosaveState.textContent = "Saved \u2713 " + hh + ":" + (mm < 10 ? "0" : "") + mm + " " + ampm;
+    autosaveState.className = "autosave-state saved";
+    autosaveState.title = "Saved automatically in this browser. Close and reopen — your script will be here.";
+  }
+
+  /* banglish-engine-start */
+  /* Common Banglish words whose spelling is not purely phonetic
+     (যাবে, মানুষ, বাড়ি, জীবন, করব, করতো...). Checked before the
+     phonetic rules, only for plain lowercase / Capitalised words,
+     so Avro capitals (bhalO, koShTo) always follow Avro rules. */
+  var BN_WORDS = {
+    o:"ও", she:"সে", amra:"আমরা", tomra:"তোমরা", apni:"আপনি", apnara:"আপনারা",
+    apnar:"আপনার", apnake:"আপনাকে", apnader:"আপনাদের", apnaderke:"আপনাদেরকে",
+    oder:"ওদের", ora:"ওরা", oke:"ওকে", or:"ওর", oderke:"ওদেরকে", kew:"কেউ",
+    jekhane:"যেখানে", kothay:"কোথায়", kothao:"কোথাও", kivabe:"কীভাবে",
+    kibhabe:"কীভাবে", kemne:"কেমনে", keno:"কেন", jeno:"যেন", karon:"কারণ",
+    karone:"কারণে", jonno:"জন্য", jonne:"জন্যে", tobu:"তবু", tobuo:"তবুও",
+    tobe:"তবে", jodi:"যদি", jodio:"যদিও", sudhu:"শুধু", hya:"হ্যাঁ", hae:"হ্যাঁ",
+    achha:"আচ্ছা", dhonnobad:"ধন্যবাদ", thikache:"ঠিক আছে",
+    bhaloache:"ভালো আছে", valoache:"ভালো আছে", shob:"সব", shobai:"সবাই",
+    shobar:"সবার", shobaike:"সবাইকে", icche:"ইচ্ছে", polli:"পল্লী",
+    ja:"যা", jai:"যাই", jao:"যাও", jay:"যায়", jas:"যাস", jash:"যাস",
+    jabo:"যাব", jabe:"যাবে", jabi:"যাবি", jaba:"যাবা", jaben:"যাবেন",
+    jamu:"যামু", jete:"যেতে", jetam:"যেতাম", jeten:"যেতেন", jeto:"যেতো",
+    jeti:"যেতি", jacche:"যাচ্ছে", jaccho:"যাচ্ছো", jacchi:"যাচ্ছি",
+    jacchen:"যাচ্ছেন", jacchilo:"যাচ্ছিলো", jacchilen:"যাচ্ছিলেন",
+    jacchilam:"যাচ্ছিলাম", jacchili:"যাচ্ছিলি", jacchhe:"যাচ্ছে",
+    jacchho:"যাচ্ছো", jacchhi:"যাচ্ছি", jacchhen:"যাচ্ছেন",
+    jacchhilo:"যাচ্ছিলো", jaitachi:"যাইতাছি", jaitesi:"যাইতেছি",
+    jaitasi:"যাইতাসি", jaite:"যাইতে", jaibo:"যাইব", jaibe:"যাইবে",
+    jaibi:"যাইবি", jaiba:"যাইবা", jaiben:"যাইবেন", jaimu:"যাইমু",
+    jaitam:"যাইতাম", jaiten:"যাইতেন", jaito:"যাইতো", jaiti:"যাইতি",
+    hocche:"হচ্ছে", hoccho:"হচ্ছো", hocchi:"হচ্ছি", hocchen:"হচ্ছেন",
+    hocchilo:"হচ্ছিলো", hocchilen:"হচ্ছিলেন", hocchilam:"হচ্ছিলাম",
+    hocchili:"হচ্ছিলি", hocchhe:"হচ্ছে", hocchho:"হচ্ছো", hocchhi:"হচ্ছি",
+    hocchhen:"হচ্ছেন", hocchhilo:"হচ্ছিলো", hobo:"হব",
+    ashi:"আসি", asho:"আসো", ashe:"আসে", ashen:"আসেন", ashun:"আসুন",
+    ashbo:"আসব", ashbe:"আসবে", ashbi:"আসবি", ashba:"আসবা",
+    ashben:"আসবেন", ashmu:"আসমু", ashte:"আসতে", ashlam:"আসলাম",
+    ashlen:"আসলেন", ashli:"আসলি", ashlo:"আসলো", ashle:"আসলে",
+    ashche:"আসছে", ashchi:"আসছি", ashcho:"আসছো", ashchen:"আসছেন",
+    ashchilo:"আসছিলো", ashchilen:"আসছিলেন", ashchilam:"আসছিলাম",
+    ashchili:"আসছিলি", ashtam:"আসতাম", ashten:"আসতেন", ashto:"আসতো",
+    ashti:"আসতি", ashtachi:"আসতাছি", ashtesi:"আসতেছি", ashtasi:"আসতাসি",
+    eshe:"এসে", eshechi:"এসেছি", esheche:"এসেছে", eshechen:"এসেছেন",
+    eshechilo:"এসেছিলো", eshechilen:"এসেছিলেন", asbo:"আসব", asto:"আসতো",
+    asti:"আসতি", hasbo:"হাসব", hasto:"হাসতো", hasti:"হাসতি",
+    hashi:"হাসি", hasho:"হাসো", hashe:"হাসে", hashen:"হাসেন",
+    hashun:"হাসুন", hashbo:"হাসব", hashbe:"হাসবে", hashbi:"হাসবি",
+    hashba:"হাসবা", hashben:"হাসবেন", hashmu:"হাসমু", hashte:"হাসতে",
+    hashlam:"হাসলাম", hashlen:"হাসলেন", hashli:"হাসলি", hashlo:"হাসলো",
+    hashle:"হাসলে", hashche:"হাসছে", hashchi:"হাসছি", hashcho:"হাসছো",
+    hashchen:"হাসছেন", hashchilo:"হাসছিলো", hashtam:"হাসতাম",
+    hashten:"হাসতেন", hashto:"হাসতো", hashti:"হাসতি",
+    hashtachi:"হাসতাছি", hashtesi:"হাসতেছি",
+    kade:"কাঁদে", kadche:"কাঁদছে", kadchi:"কাঁদছি", kadcho:"কাঁদছো",
+    kadchen:"কাঁদছেন", kadchilo:"কাঁদছিলো", kadte:"কাঁদতে",
+    kadbo:"কাঁদব", kadbe:"কাঁদবে", kadbi:"কাঁদবি", kadba:"কাঁদবা",
+    kadben:"কাঁদবেন", kadmu:"কাঁদমু", kadlo:"কাঁদলো", kadlam:"কাঁদলাম",
+    kadlen:"কাঁদলেন", kadli:"কাঁদলি", kadle:"কাঁদলে", kadtam:"কাঁদতাম",
+    kadten:"কাঁদতেন", kadto:"কাঁদতো", kadti:"কাঁদতি",
+    kadtachi:"কাঁদতাছি", kadtesi:"কাঁদতেছি", kanna:"কান্না",
+    kannay:"কান্নায়", kannai:"কান্নায়",
+    bacha:"বাঁচা", bache:"বাঁচে", bachte:"বাঁচতে", bachbo:"বাঁচব",
+    bachbe:"বাঁচবে", bachbi:"বাঁচবি", bachba:"বাঁচবা", bachben:"বাঁচবেন",
+    bachmu:"বাঁচমু", bachlo:"বাঁচলো", bachlam:"বাঁচলাম", bachlen:"বাঁচলেন",
+    bachli:"বাঁচলি", bachle:"বাঁচলে", bachche:"বাঁচছে", bachchi:"বাঁচছি",
+    bachcho:"বাঁচছো", bachchen:"বাঁচছেন", bachchilo:"বাঁচছিলো",
+    bachtam:"বাঁচতাম", bachten:"বাঁচতেন", bachto:"বাঁচতো", bachti:"বাঁচতি",
+    bachtachi:"বাঁচতাছি", bachtesi:"বাঁচতেছি", benche:"বেঁচে",
+    pori:"পড়ি", poren:"পড়েন", porun:"পড়ুন", porbo:"পড়ব", porbe:"পড়বে",
+    porbi:"পড়বি", porba:"পড়বা", porben:"পড়বেন", pormu:"পড়মু",
+    porte:"পড়তে", porlam:"পড়লাম", porlen:"পড়লেন", porli:"পড়লি",
+    porlo:"পড়লো", porle:"পড়লে", porche:"পড়ছে", porchi:"পড়ছি",
+    porcho:"পড়ছো", porchen:"পড়ছেন", porchilo:"পড়ছিলো",
+    portam:"পড়তাম", porten:"পড়তেন", porto:"পড়তো", porti:"পড়তি",
+    portachi:"পড়তাছি", portesi:"পড়তেছি", pora:"পড়া", porano:"পড়ানো",
+    poriye:"পড়িয়ে", porechi:"পড়েছি", poreche:"পড়েছে",
+    porechen:"পড়েছেন", porechilo:"পড়েছিলো", porashona:"পড়াশোনা",
+    porashonay:"পড়াশোনায়", porashonar:"পড়াশোনার",
+    gora:"গড়া", gore:"গড়ে", gori:"গড়ি", goro:"গড়ো", goren:"গড়েন",
+    gorbe:"গড়বে", gorbi:"গড়বি", gorba:"গড়বা", gorben:"গড়বেন",
+    gormu:"গড়মু", gorte:"গড়তে", gorlam:"গড়লাম", gorlen:"গড়লেন",
+    gorli:"গড়লি", gorlo:"গড়লো", gorle:"গড়লে", gorche:"গড়ছে",
+    gorchi:"গড়ছি", gorcho:"গড়ছো", gorchen:"গড়ছেন", gorchilo:"গড়ছিলো",
+    gortam:"গড়তাম", gorten:"গড়তেন", gorto:"গড়তো", gorti:"গড়তি",
+    gortachi:"গড়তাছি", gortesi:"গড়তেছি", gorano:"গড়ানো",
+    goriye:"গড়িয়ে", gorechi:"গড়েছি", goreche:"গড়েছে", gorbo:"গর্ব",
+    nora:"নড়া", nore:"নড়ে", nori:"নড়ি", noren:"নড়েন", norbo:"নড়ব",
+    norbe:"নড়বে", norbi:"নড়বি", norba:"নড়বা", norben:"নড়বেন",
+    normu:"নড়মু", norte:"নড়তে", norlam:"নড়লাম", norlen:"নড়লেন",
+    norli:"নড়লি", norlo:"নড়লো", norle:"নড়লে", norche:"নড়ছে",
+    norchi:"নড়ছি", norcho:"নড়ছো", norchen:"নড়ছেন", norchilo:"নড়ছিলো",
+    nortam:"নড়তাম", norten:"নড়তেন", norto:"নড়তো", norti:"নড়তি",
+    nortachi:"নড়তাছি", nortesi:"নড়তেছি", norano:"নড়ানো",
+    noriye:"নড়িয়ে", norechi:"নড়েছি", noreche:"নড়েছে",
+    norachora:"নড়াচড়া", norachoray:"নড়াচড়ায়",
+    jora:"জোড়া", jore:"জোরে", jorbo:"জড়ব", jorbe:"জড়বে", jorbi:"জড়বি",
+    jorba:"জড়বা", jorben:"জড়বেন", jormu:"জড়মু", jorte:"জড়তে",
+    jorlam:"জড়লাম", jorlen:"জড়লেন", jorli:"জড়লি", jorlo:"জড়লো",
+    jorle:"জড়লে", jorche:"জড়ছে", jorchi:"জড়ছি", jorcho:"জড়ছো",
+    jorchen:"জড়ছেন", jorchilo:"জড়ছিলো", jortam:"জড়তাম",
+    jorten:"জড়তেন", jorto:"জড়তো", jorti:"জড়তি", jortachi:"জড়তাছি",
+    jortesi:"জড়তেছি", jorano:"জড়ানো", joriye:"জড়িয়ে",
+    jorechi:"জড়েছি", joreche:"জড়েছে", joriyechi:"জড়িয়েছি",
+    joriyeche:"জড়িয়েছে",
+    korbo:"করব", bolbo:"বলব", dekhbo:"দেখব", shunbo:"শুনব", sunbo:"শুনব",
+    janbo:"জানব", thakbo:"থাকব", parbo:"পারব", likhbo:"লিখব",
+    cholbo:"চলব", bujhbo:"বুঝব", khelbo:"খেলব", ghurbo:"ঘুরব",
+    firbo:"ফিরব", uthbo:"উঠব", katbo:"কাটব", bhabbo:"ভাবব",
+    lagbo:"লাগব", jagbo:"জাগব", rakhbo:"রাখব", shikhbo:"শিখব",
+    morbo:"মরব", dhorbo:"ধরব", torbo:"তরব", khabo:"খাব", pabo:"পাব",
+    dibo:"দিব", nibo:"নিব", chaibo:"চাইব", paibo:"পাইব", khaibo:"খাইব",
+    hoibo:"হইব", roibo:"রইব", loibo:"লইব", koibo:"কইব",
+    korto:"করতো", korti:"করতি", bolto:"বলতো", bolti:"বলতি",
+    dekhto:"দেখতো", dekhti:"দেখতি", shunto:"শুনতো", shunti:"শুনতি",
+    sunto:"শুনতো", sunti:"শুনতি", janto:"জানতো", janti:"জানতি",
+    thakto:"থাকতো", thakti:"থাকতি", parto:"পারতো", parti:"পারতি",
+    likhto:"লিখতো", likhti:"লিখতি", cholto:"চলতো", cholti:"চলতি",
+    bujhto:"বুঝতো", bujhti:"বুঝতি", khelto:"খেলতো", khelti:"খেলতি",
+    ghurto:"ঘুরতো", ghurti:"ঘুরতি", firto:"ফিরতো", firti:"ফিরতি",
+    uthto:"উঠতো", uthti:"উঠতি", katto:"কাটতো", katti:"কাটতি",
+    bhabto:"ভাবতো", bhabti:"ভাবতি", lagto:"লাগতো", lagti:"লাগতি",
+    jagto:"জাগতো", jagti:"জাগতি", rakhto:"রাখতো", rakhti:"রাখতি",
+    shikhto:"শিখতো", shikhti:"শিখতি", morto:"মরতো", morti:"মরতি",
+    dhorto:"ধরতো", dhorti:"ধরতি", shorto:"সরতো", shorti:"সরতি",
+    torto:"তরতো", torti:"তরতি", khaito:"খাইতো", khaiti:"খাইতি",
+    chaito:"চাইতো", chaiti:"চাইতি", paito:"পাইতো", paiti:"পাইতি",
+    hoito:"হইতো", hoiti:"হইতি", roito:"রইতো", roiti:"রইতি",
+    loito:"লইতো", loiti:"লইতি", koito:"কইতো", koiti:"কইতি",
+    dito:"দিতো", diti:"দিতি", nito:"নিতো", niti:"নিতি", hoto:"হতো",
+    hoti:"হতি", kheto:"খেতো", kheti:"খেতি", peto:"পেতো", peti:"পেতি",
+    deto:"দিতো", deti:"দিতি", neto:"নিতো", neti:"নিতি",
+    manush:"মানুষ", manusher:"মানুষের", manushra:"মানুষরা",
+    manushke:"মানুষকে", manushder:"মানুষদের", manushta:"মানুষটা",
+    manushti:"মানুষটি", manushgulo:"মানুষগুলো",
+    probashi:"প্রবাসী", probasir:"প্রবাসীর", probashike:"প্রবাসীকে",
+    probashe:"প্রবাসে", probashira:"প্রবাসীরা", probashider:"প্রবাসীদের",
+    bari:"বাড়ি", barite:"বাড়িতে", barir:"বাড়ির", barike:"বাড়িকে",
+    barigulo:"বাড়িগুলো", barita:"বাড়িটা", bon:"বোন", boner:"বোনের",
+    bonke:"বোনকে", bonra:"বোনরা", bonder:"বোনদের", bou:"বউ",
+    bouer:"বউয়ের", bouke:"বউকে", shami:"স্বামী", shamir:"স্বামীর",
+    shamike:"স্বামীকে", stri:"স্ত্রী", strir:"স্ত্রীর", strike:"স্ত্রীকে",
+    baccha:"বাচ্চা", bachcha:"বাচ্চা", bacchar:"বাচ্চার",
+    bacchake:"বাচ্চাকে", bacchara:"বাচ্চারা", bacchader:"বাচ্চাদের",
+    bacchata:"বাচ্চাটা", jibon:"জীবন", jibone:"জীবনে", jiboner:"জীবনের",
+    jibonta:"জীবনটা", jibonei:"জীবনেই", moron:"মরণ", morone:"মরণে",
+    moroner:"মরণের", chokh:"চোখ", chokhe:"চোখে", chokher:"চোখের",
+    chokhke:"চোখকে", chokhgulo:"চোখগুলো", lok:"লোক", lokera:"লোকেরা",
+    lokeder:"লোকেদের", lokke:"লোককে", rog:"রোগ", roge:"রোগে",
+    roger:"রোগের", jog:"যোগ", joge:"যোগে", joger:"যোগের", shok:"শোক",
+    shoke:"শোকে", boka:"বোকা", bokara:"বোকারা", bokake:"বোকাকে",
+    dhoka:"ধোঁকা", dhokay:"ধোঁকায়", dhokai:"ধোঁকায়", khoka:"খোকা",
+    poka:"পোকা", pokara:"পোকারা", sona:"সোনা", sonar:"সোনার",
+    sonay:"সোনায়", sonai:"সোনায়", kono:"কোনো", konodin:"কোনোদিন",
+    konokhane:"কোনোখানে", konobhabe:"কোনোভাবে", shono:"শোনো",
+    tolo:"তোলো", kholo:"খোলো", boro:"বড়", borora:"বড়রা",
+    boroder:"বড়দের", boroke:"বড়কে", boroi:"বড়ই", boroo:"বড়ো",
+    choto:"ছোট", chotora:"ছোটরা", chotoder:"ছোটদের", chotoke:"ছোটকে",
+    chotoi:"ছোটই", chotoo:"ছোটো", chotobela:"ছোটবেলা",
+    chotobelay:"ছোটবেলায়", chotobelai:"ছোটবেলায়",
+    shokal:"সকাল", shokale:"সকালে", shokaler:"সকালের",
+    shondha:"সন্ধ্যা", shondhay:"সন্ধ্যায়", shondhai:"সন্ধ্যায়",
+    shondhar:"সন্ধ্যার", sondha:"সন্ধ্যা", sondhay:"সন্ধ্যায়",
+    sondhai:"সন্ধ্যায়", sondhar:"সন্ধ্যার", kalke:"কালকে", porshu:"পরশু",
+    agami:"আগামী", agamikal:"আগামীকাল", agamite:"আগামীতে",
+    bochor:"বছর", bochore:"বছরে", bochorer:"বছরের",
+    bochorgulo:"বছরগুলো", mash:"মাস", mashe:"মাসে", masher:"মাসের",
+    mashgulo:"মাসগুলো", shoptaho:"সপ্তাহ", shoptahe:"সপ্তাহে",
+    shoptaher:"সপ্তাহের", soptaho:"সপ্তাহ", soptahe:"সপ্তাহে",
+    soptaher:"সপ্তাহের", mathai:"মাথায়", kole:"কোলে", koler:"কোলের",
+    kol:"কোল", pet:"পেট", peter:"পেটের", shorir:"শরীর",
+    shorire:"শরীরে", shorirer:"শরীরের", ghorgulo:"ঘরগুলো",
+    ghoragulo:"ঘরগুলো", gramgulo:"গ্রামগুলো", shohorgulo:"শহরগুলো",
+    deshgulo:"দেশগুলো", bideshgulo:"বিদেশগুলো", rastai:"রাস্তায়",
+    bazar:"বাজার", bazare:"বাজারে", bazarer:"বাজারের",
+    bazargulo:"বাজারগুলো", dokan:"দোকান", dokane:"দোকানে",
+    dokaner:"দোকানের", dokangulo:"দোকানগুলো", iskul:"স্কুল",
+    iskule:"স্কুলে", iskuler:"স্কুলের", college:"কলেজ",
+    madrasha:"মাদ্রাসা", madrashay:"মাদ্রাসায়", madrashai:"মাদ্রাসায়",
+    madrashar:"মাদ্রাসার", hospital:"হাসপাতাল", haspatal:"হাসপাতাল",
+    haspatale:"হাসপাতালে", haspataler:"হাসপাতালের", office:"অফিস",
+    ofis:"অফিস", ofise:"অফিসে", ofiser:"অফিসের", bank:"ব্যাংক",
+    byank:"ব্যাংক", byanke:"ব্যাংকে", byanker:"ব্যাংকের",
+    takai:"টাকায়", boi:"বই", boier:"বইয়ের", boiye:"বইয়ে",
+    boigulo:"বইগুলো", boita:"বইটা", boiti:"বইটি", khatai:"খাতায়",
+    chaer:"চায়ের", chaye:"চায়ে", chayer:"চায়ের", khelna:"খেলনা",
+    cinema:"সিনেমা", video:"ভিডিও", bhidio:"ভিডিও", bhidior:"ভিডিওর",
+    bhidiote:"ভিডিওতে", bhidiogulo:"ভিডিওগুলো", youtube:"ইউটিউব",
+    iutiub:"ইউটিউব", iutiube:"ইউটিউবে", iutiuber:"ইউটিউবের",
+    channel:"চ্যানেল", chanel:"চ্যানেল", chanele:"চ্যানেলে",
+    chaneler:"চ্যানেলের", chanelgulo:"চ্যানেলগুলো",
+    bhalobasha:"ভালোবাসা", valobasha:"ভালোবাসা", bhalobashi:"ভালোবাসি",
+    valobashi:"ভালোবাসি", bhalobase:"ভালোবাসে", valobase:"ভালোবাসে",
+    bhalobasho:"ভালোবাসো", valobasho:"ভালোবাসো",
+    bhalobashen:"ভালোবাসেন", valobashen:"ভালোবাসেন",
+    bhalobashbo:"ভালোবাসব", valobashbo:"ভালোবাসব",
+    bhalobashbe:"ভালোবাসবে", valobashbe:"ভালোবাসবে",
+    bhalobashte:"ভালোবাসতে", valobashte:"ভালোবাসতে",
+    bhalobashlam:"ভালোবাসলাম", valobashlam:"ভালোবাসলাম",
+    bhalobashlo:"ভালোবাসলো", valobashlo:"ভালোবাসলো",
+    bhalobashche:"ভালোবাসছে", valobashche:"ভালোবাসছে",
+    bhalobashchi:"ভালোবাসছি", valobashchi:"ভালোবাসছি",
+    bhalobashcho:"ভালোবাসছো", valobashcho:"ভালোবাসছো",
+    bhalobashchen:"ভালোবাসছেন", valobashchen:"ভালোবাসছেন",
+    bhalobashchilo:"ভালোবাসছিলো", valobashchilo:"ভালোবাসছিলো",
+    bhalobeshe:"ভালোবেসে", valobeshe:"ভালোবেসে",
+    bhalobeshechi:"ভালোবেসেছি", valobeshechi:"ভালোবেসেছি",
+    bhalobesheche:"ভালোবেসেছে", valobesheche:"ভালোবেসেছে",
+    bhalobasar:"ভালোবাসার", valobasar:"ভালোবাসার",
+    bhalobasay:"ভালোবাসায়", valobasay:"ভালোবাসায়",
+    bhalobasai:"ভালোবাসায়", valobasai:"ভালোবাসায়",
+    kosto:"কষ্ট", koshto:"কষ্ট", koshte:"কষ্টে", koster:"কষ্টের",
+    koshter:"কষ্টের", kostogulo:"কষ্টগুলো", koshtogulo:"কষ্টগুলো",
+    dukkho:"দুঃখ", dukkher:"দুঃখের", dukkhe:"দুঃখে",
+    dukkhogulo:"দুঃখগুলো", shukh:"সুখ", shukher:"সুখের", shukhe:"সুখে",
+    shukhi:"সুখী", sukhi:"সুখী", dukhi:"দুঃখী", dukhira:"দুঃখীরা",
+    dukhider:"দুঃখীদের", ashai:"আশায়", bhasa:"ভাষা", bhasar:"ভাষার",
+    bhasay:"ভাষায়", bhasagulo:"ভাষাগুলো", shopno:"স্বপ্ন",
+    shopner:"স্বপ্নের", shopne:"স্বপ্নে", shopnogulo:"স্বপ্নগুলো",
+    shopnota:"স্বপ্নটা", shopnoti:"স্বপ্নটি", sopno:"স্বপ্ন",
+    sopner:"স্বপ্নের", sopne:"স্বপ্নে", sopnogulo:"স্বপ্নগুলো",
+    sopnota:"স্বপ্নটা", sopnoti:"স্বপ্নটি", icchai:"ইচ্ছায়",
+    bhabna:"ভাবনা", bhabnagulo:"ভাবনাগুলো", shobhab:"স্বভাব",
+    bhabishyat:"ভবিষ্যৎ", bhabishyot:"ভবিষ্যৎ", mrityu:"মৃত্যু",
+    mrittu:"মৃত্যু", brishti:"বৃষ্টি", bristi:"বৃষ্টি", srishti:"সৃষ্টি",
+    drishti:"দৃষ্টি", krishi:"কৃষি", rishi:"ঋষি", biggani:"বিজ্ঞানী",
+    shikkhito:"শিক্ষিত", porikkha:"পরীক্ষা", dikkha:"দীক্ষা",
+    lokkhi:"লক্ষ্মী", shilpi:"শিল্পী", dhonno:"ধন্য", ponno:"পণ্য",
+    shunno:"শূন্য", shunnota:"শূন্যতা", ongo:"অঙ্গ", onggo:"অঙ্গ",
+    shonggo:"সঙ্গ", bonggo:"বঙ্গ", onggikar:"অঙ্গীকার", shonggi:"সঙ্গী",
+    shongge:"সঙ্গে", ongge:"অঙ্গে", ongko:"অঙ্ক", shongkha:"সংখ্যা",
+    ongkur:"অঙ্কুর", shongkho:"শঙ্খ", onchol:"অঞ্চল", ponchom:"পঞ্চম",
+    ponchash:"পঞ্চাশ", chanchol:"চঞ্চল", onjon:"অঞ্জন", gonjona:"গঞ্জনা",
+    ronjit:"রঞ্জিত", kontho:"কণ্ঠ", konther:"কণ্ঠের", thanda:"ঠান্ডা",
+    byasto:"ব্যস্ত", nosto:"নষ্ট", sposto:"স্পষ্ট", ospsto:"অস্পষ্ট",
+    sposhto:"স্পষ্ট", bishwas:"বিশ্বাস",
+    bishwasi:"বিশ্বাসী", bishwase:"বিশ্বাসে", ishwar:"ঈশ্বর",
+    bishwo:"বিশ্ব", shashwoto:"শাশ্বত", shwas:"শ্বাস", smoron:"স্মরণ",
+    bishmoy:"বিস্ময়", bishnu:"বিষ্ণু", krishno:"কৃষ্ণ", ushno:"উষ্ণ",
+    brahman:"ব্রাহ্মণ", brahmon:"ব্রাহ্মণ", moddhanno:"মধ্যাহ্ন",
+    oporanno:"অপরাহ্ন", bidvan:"বিদ্বান", gurutvo:"গুরুত্ব",
+    mahatto:"মহত্ত্ব", poddo:"পদ্ম", jwor:"জ্বর", shoinik:"সৈনিক",
+    koishor:"কৈশোর", oikko:"ঐক্য", oithijjo:"ঐতিহ্য",
+    oitihasik:"ঐতিহাসিক", shoytan:"শয়তান", gourab:"গৌরব",
+    sourav:"সৌরভ", choudhury:"চৌধুরী", moulovi:"মৌলভী",
+    koi:"কই", soi:"সই", hoi:"হই", roi:"রই", loi:"লই",
+    moi:"মই", doi:"দই", noi:"নই", dia:"দিয়া", nia:"নিয়া", gia:"গিয়া",
+    koria:"করিয়া", bolia:"বলিয়া", dekhia:"দেখিয়া", shunia:"শুনিয়া",
+    asia:"আসিয়া", jaiya:"যাইয়া", khaiya:"খাইয়া", chaiya:"চাইয়া",
+    paiya:"পাইয়া", loiya:"লইয়া", hoiya:"হইয়া", roiya:"রইয়া",
+    koiya:"কইয়া", oya:"ওয়া", inshallah:"ইনশাআল্লাহ",
+    mashallah:"মাশাআল্লাহ", allah:"আল্লাহ", quran:"কুরআন",
+    purbo:"পূর্ব", shorbo:"সর্ব", purbe:"পূর্বে", purba:"পূর্বা",
+    shollo:"ষোল", sholo:"ষোল", ulto:"উল্টো", ulte:"উল্টে",
+    palta:"পাল্টা", palte:"পাল্টে", sultan:"সুলতান", islam:"ইসলাম",
+    uttor:"উত্তর", uttom:"উত্তম", sotto:"সত্য", sotti:"সত্যি",
+    mittha:"মিথ্যা", lajja:"লজ্জা", ujjol:"উজ্জ্বল", molla:"মোল্লা",
+    saccha:"সাচ্চা", shaccha:"সাচ্চা", ucchash:"উচ্ছ্বাস",
+    dhormio:"ধর্মীয়", dhormiyo:"ধর্মীয়", torun:"তরুণ",
+    toruner:"তরুণের", torunra:"তরুণরা", torunke:"তরুণকে",
+    para:"পাড়া", paray:"পাড়ায়", parai:"পাড়ায়", parar:"পাড়ার",
+    parate:"পাড়াতে", tora:"তোরা", tore:"তোরে", boroapa:"বড় আপা",
+    shada:"সাদা", sadha:"সাদা", shadh:"সাধ", phal:"ফল", fool:"ফুল",
+    bhool:"ভুল", aam:"আম", aaj:"আজ", aalo:"আলো", aasha:"আশা",
+    aami:"আমি", smiiti:"স্মৃতি", kriishi:"কৃষি", bhoypai:"ভয় পাই",
+    bhoypay:"ভয় পায়", bhoypao:"ভয় পাও", bhoypabe:"ভয় পাবে",
+    bhoypabo:"ভয় পাব", bhoypete:"ভয় পেতে", bhoypelo:"ভয় পেলো",
+    bhoypelam:"ভয় পেলাম", bhoypeye:"ভয় পেয়ে",
+    bhoypeyechi:"ভয় পেয়েছি", bhoypeyeche:"ভয় পেয়েছে",
+    ragkore:"রাগ করে", ragkorche:"রাগ করছে", ragkorchi:"রাগ করছি",
+    ragkorcho:"রাগ করছো", ragkorchen:"রাগ করছেন",
+    ragkorchilo:"রাগ করছিলো", ragkorte:"রাগ করতে", ragkorbo:"রাগ করব",
+    ragkorbe:"রাগ করবে", ragkorlam:"রাগ করলাম", ragkorlo:"রাগ করলো",
+    ragkorechi:"রাগ করেছি", ragkoreche:"রাগ করেছে",
+    khomakore:"ক্ষমা করে", khomakorche:"ক্ষমা করছে",
+    khomakorchi:"ক্ষমা করছি", khomakorcho:"ক্ষমা করছো",
+    khomakorchen:"ক্ষমা করছেন", khomakorchilo:"ক্ষমা করছিলো",
+    khomakorte:"ক্ষমা করতে", khomakorbo:"ক্ষমা করব",
+    khomakorbe:"ক্ষমা করবে", khomakorlam:"ক্ষমা করলাম",
+    khomakorlo:"ক্ষমা করলো", khomakorechi:"ক্ষমা করেছি",
+    khomakoreche:"ক্ষমা করেছে", khomakoredio:"ক্ষমা করে দিও",
+    khomakoredao:"ক্ষমা করে দাও", khomakoredin:"ক্ষমা করে দিন",
+    khomakorediben:"ক্ষমা করে দিবেন", khomakoredibe:"ক্ষমা করে দিবে",
+    khomakoredibo:"ক্ষমা করে দিব", khomakoredilam:"ক্ষমা করে দিলাম",
+    khomakoredilo:"ক্ষমা করে দিলো", khomakorediye:"ক্ষমা করে দিয়ে",
+    khomakorediyechi:"ক্ষমা করে দিয়েছি",
+    khomakorediyeche:"ক্ষমা করে দিয়েছে"    , tomar:"তোমার", tomake:"তোমাকে", tomader:"তোমাদের",
+    tomaderke:"তোমাদেরকে", tomarai:"তোমারই", tomari:"তোমারি",
+    tomakei:"তোমাকেই", tomaderi:"তোমাদেরই", shundor:"সুন্দর",
+    shundori:"সুন্দরী", shundore:"সুন্দরে", shundorer:"সুন্দরের",
+    shundorgulo:"সুন্দরগুলো", shundorta:"সুন্দরটা", shundorjo:"সৌন্দর্য",
+    abba:"আব্বা", abbar:"আব্বার", abbake:"আব্বাকে", abbara:"আব্বারা",
+    abbader:"আব্বাদের", abbai:"আব্বাই", abbata:"আব্বাটা",
+    shomoy:"সময়", shomoye:"সময়ে", shomoyer:"সময়ের",
+    shomoygulo:"সময়গুলো", shomoyta:"সময়টা", shomoyti:"সময়টি",
+    shomoyei:"সময়েই", shustho:"সুস্থ", shusthota:"সুস্থতা",
+    oshustho:"অসুস্থ", oshusthota:"অসুস্থতা", jotno:"যত্ন",
+    jotne:"যত্নে", jotner:"যত্নের", jotnogulo:"যত্নগুলো",
+    jotnokore:"যত্ন করে", jotnokorche:"যত্ন করছে",
+    jotnokorchi:"যত্ন করছি", jotnokorcho:"যত্ন করছো",
+    jotnokorchen:"যত্ন করছেন", jotnokorchilo:"যত্ন করছিলো",
+    jotnokorte:"যত্ন করতে", jotnokorbo:"যত্ন করব", jotnokorbe:"যত্ন করবে",
+    jotnokorlam:"যত্ন করলাম", jotnokorlo:"যত্ন করলো",
+    jotnokorechi:"যত্ন করেছি", jotnokoreche:"যত্ন করেছে",
+    shomosto:"সমস্ত", shakti:"শক্তি", shaktir:"শক্তির",
+    shaktite:"শক্তিতে", shaktigulo:"শক্তিগুলো", shaktishali:"শক্তিশালী",
+    bhakti:"ভক্তি", bhaktir:"ভক্তির", bhaktite:"ভক্তিতে",
+    bhakto:"ভক্ত", bhaktora:"ভক্তরা", bhaktoder:"ভক্তদের",
+    bhaktoke:"ভক্তকে", bhasha:"ভাষা", bhashar:"ভাষার",
+    bhashay:"ভাষায়", bhashai:"ভাষায়", bhashagulo:"ভাষাগুলো",
+    thik:"ঠিক", thiki:"ঠিকই", thikthak:"ঠিকঠাক", thikmoto:"ঠিকমতো",
+    thikbhabe:"ঠিকভাবে", thikana:"ঠিকানা", thikanay:"ঠিকানায়",
+    thikanai:"ঠিকানায়", thikanar:"ঠিকানার", thikanagulo:"ঠিকানাগুলো",
+    mosjid:"মসজিদ", mosjide:"মসজিদে", mosjider:"মসজিদের",
+    mosjidgulo:"মসজিদগুলো", mosjidta:"মসজিদটা", mosjidti:"মসজিদটি",
+    taka:"টাকা", takar:"টাকার", takay:"টাকায়", takagulo:"টাকাগুলো",
+    takata:"টাকাটা", takati:"টাকাটি", takarjonno:"টাকার জন্য",
+    takapoysa:"টাকাপয়সা", chithi:"চিঠি", chithir:"চিঠির",
+    chithite:"চিঠিতে", chithigulo:"চিঠিগুলো", chithita:"চিঠিটা",
+    chithiti:"চিঠিটি", ruti:"রুটি", rutir:"রুটির", rutite:"রুটিতে",
+    rutigulo:"রুটিগুলো", rutita:"রুটিটা", rutiti:"রুটিটি",
+    pran:"প্রাণ", prane:"প্রাণে", praner:"প্রাণের", prangulo:"প্রাণগুলো",
+    pranta:"প্রাণটা", pranti:"প্রাণটি", pranei:"প্রাণেই",
+    pranpriyo:"প্রাণপ্রিয়", cholo:"চলো", chole:"চলে", choli:"চলি",
+    cholen:"চলেন", cholun:"চলুন", cholbe:"চলবে", cholbi:"চলবি",
+    cholba:"চলবা", cholben:"চলবেন", cholmu:"চলমু", cholte:"চলতে",
+    chollam:"চললাম", chollen:"চললেন", cholli:"চললি", chollo:"চললো",
+    cholle:"চললে", cholche:"চলছে", cholchi:"চলছি", cholcho:"চলছো",
+    cholchen:"চলছেন", cholchilo:"চলছিলো", choltam:"চলতাম",
+    cholten:"চলতেন", choltachi:"চলতাছি", choltesi:"চলতেছি",
+    chola:"চলা", choliye:"চলিয়ে", cholechi:"চলেছি", choleche:"চলেছে",
+    cholechen:"চলেছেন", cholechilo:"চলেছিলো", choloman:"চলমান",
+    chao:"চাও", chai:"চাই", chay:"চায়", chaite:"চাইতে",
+    chaibe:"চাইবে", chaibi:"চাইবি", chaiba:"চাইবা", chaiben:"চাইবেন",
+    chaimu:"চাইমু", chaitam:"চাইতাম", chaiten:"চাইতেন",
+    chaitachi:"চাইতাছি", chaitesi:"চাইতেছি", chacche:"চাচ্ছে",
+    chacchi:"চাচ্ছি", chaccho:"চাচ্ছো", chacchen:"চাচ্ছেন",
+    chacchilo:"চাচ্ছিলো", chaile:"চাইলে", chailam:"চাইলাম",
+    chailen:"চাইলেন", chaili:"চাইলি", chailo:"চাইলো", chaichi:"চাইছি",
+    chaiche:"চাইছে", chaicho:"চাইছো", chaichen:"চাইছেন",
+    chaichilo:"চাইছিলো", chawa:"চাওয়া", chawar:"চাওয়ার",
+    chaway:"চাওয়ায়", chawai:"চাওয়ায়", cha:"চা", chagulo:"চাগুলো",
+    chakor:"চাকর", chakri:"চাকরি", chakrir:"চাকরির", chakrite:"চাকরিতে",
+    chakrigulo:"চাকরিগুলো", chabi:"চাবি", chabir:"চাবির",
+    chabite:"চাবিতে", chabigulo:"চাবিগুলো", chabita:"চাবিটা",
+    chabiti:"চাবিটি", chamra:"চামড়া", chamrar:"চামড়ার",
+    chamray:"চামড়ায়", chamrai:"চামড়ায়", chapa:"চাপা", chapay:"চাপায়",
+    chapai:"চাপায়", chapar:"চাপার", chap:"চাপ", chape:"চাপে",
+    chaper:"চাপের", chara:"ছাড়া", charai:"ছাড়াই", charao:"ছাড়াও",
+    chere:"ছেড়ে", cherechi:"ছেড়েছি", chereche:"ছেড়েছে",
+    cherechen:"ছেড়েছেন", cherechilo:"ছেড়েছিলো", chari:"ছাড়ি",
+    charo:"ছাড়ো", chare:"ছাড়ে", charen:"ছাড়েন", charun:"ছাড়ুন",
+    charbo:"ছাড়ব", charbe:"ছাড়বে", charbi:"ছাড়বি", charba:"ছাড়বা",
+    charben:"ছাড়বেন", charmu:"ছাড়মু", charte:"ছাড়তে",
+    charlam:"ছাড়লাম", charlen:"ছাড়লেন", charli:"ছাড়লি",
+    charlo:"ছাড়লো", charle:"ছাড়লে", charche:"ছাড়ছে",
+    charchi:"ছাড়ছি", charcho:"ছাড়ছো", charchen:"ছাড়ছেন",
+    charchilo:"ছাড়ছিলো", chartam:"ছাড়তাম", charten:"ছাড়তেন",
+    charto:"ছাড়তো", chartachi:"ছাড়তাছি",
+    chartesi:"ছাড়তেছি", charano:"ছাড়ানো", chariye:"ছাড়িয়ে",
+    utho:"উঠো", uthi:"উঠি", uthe:"উঠে", uthen:"উঠেন", uthun:"উঠুন",
+    uthbe:"উঠবে", uthbi:"উঠবি", uthba:"উঠবা", uthben:"উঠবেন",
+    uthmu:"উঠমু", uthte:"উঠতে", uthlam:"উঠলাম", uthlen:"উঠলেন",
+    uthli:"উঠলি", uthlo:"উঠলো", uthle:"উঠলে", uthche:"উঠছে",
+    uthchi:"উঠছি", uthcho:"উঠছো", uthchen:"উঠছেন", uthchilo:"উঠছিলো",
+    uthtam:"উঠতাম", uthten:"উঠতেন", uthtachi:"উঠতাছি",
+    uthtesi:"উঠতেছি", utha:"উঠা", uthano:"উঠানো", uthiye:"উঠিয়ে",
+    uthiyechi:"উঠিয়েছি", uthechi:"উঠেছি", utheche:"উঠেছে",
+    uthechen:"উঠেছেন", uthechilo:"উঠেছিলো", uthan:"উঠান",
+    uthane:"উঠানে", uthaner:"উঠানের", uthangulo:"উঠানগুলো",
+    uthanta:"উঠানটা", uthanti:"উঠানটি", theke:"থেকে", thekei:"থেকেই",
+    thekeo:"থেকেও", thekechi:"থেকেছি", thekeche:"থেকেছে",
+    thekechen:"থেকেছেন", thekechilo:"থেকেছিলো",
+    thanday:"ঠান্ডায়", thandai:"ঠান্ডায়", thandar:"ঠান্ডার",
+    thandalagche:"ঠান্ডা লাগছে", thandalagchi:"ঠান্ডা লাগছি",
+    thandalagcho:"ঠান্ডা লাগছো", thandalagchen:"ঠান্ডা লাগছেন",
+    thandalagchilo:"ঠান্ডা লাগছিলো", thandalege:"ঠান্ডা লেগে",
+    thandalegechi:"ঠান্ডা লেগেছি", thandalegeche:"ঠান্ডা লেগেছে",
+    kato:"কাটো", kati:"কাটি", kate:"কাটে", katen:"কাটেন", katun:"কাটুন",
+    katbe:"কাটবে", katbi:"কাটবি", katba:"কাটবা", katben:"কাটবেন",
+    katmu:"কাটমু", katte:"কাটতে", katlam:"কাটলাম", katlen:"কাটলেন",
+    katli:"কাটলি", katlo:"কাটলো", katle:"কাটলে", katche:"কাটছে",
+    katchi:"কাটছি", katcho:"কাটছো", katchen:"কাটছেন", katchilo:"কাটছিলো",
+    kattam:"কাটতাম", katten:"কাটতেন", kattachi:"কাটতাছি",
+    kattesi:"কাটতেছি", kata:"কাটা", katano:"কাটানো", katiye:"কাটিয়ে",
+    kete:"কেটে", ketechi:"কেটেছি", keteche:"কেটেছে", ketechen:"কেটেছেন",
+    ketechilo:"কেটেছিলো", tana:"টানা", tanay:"টানায়", tanai:"টানায়",
+    tanar:"টানার", tane:"টানে", tani:"টানি", tano:"টানো", tanen:"টানেন",
+    tanun:"টানুন", tanbo:"টানব", tanbe:"টানবে", tanbi:"টানবি",
+    tanba:"টানবা", tanben:"টানবেন", tanmu:"টানমু", tante:"টানতে",
+    tanlam:"টানলাম", tanlen:"টানলেন", tanli:"টানলি", tanlo:"টানলো",
+    tanle:"টানলে", tanche:"টানছে", tanchi:"টানছি", tancho:"টানছো",
+    tanchen:"টানছেন", tanchilo:"টানছিলো", tantam:"টানতাম",
+    tanten:"টানতেন", tanto:"টানতো", tanti:"টানতি", tantachi:"টানতাছি",
+    tantesi:"টানতেছি", tanano:"টানানো", taniye:"টানিয়ে", tene:"টেনে",
+    tenechi:"টেনেছি", teneche:"টেনেছে", tenechen:"টেনেছেন",
+    tenechilo:"টেনেছিলো", shoro:"সরো", shora:"সরা", shore:"সরে",
+    shori:"সরি", shoren:"সরেন", shorbe:"সরবে", shorbi:"সরবি",
+    shorba:"সরবা", shorben:"সরবেন", shormu:"সরমু", shorte:"সরতে",
+    shorlam:"সরলাম", shorlen:"সরলেন", shorli:"সরলি", shorlo:"সরলো",
+    shorle:"সরলে", shorche:"সরছে", shorchi:"সরছি", shorcho:"সরছো",
+    shorchen:"সরছেন", shorchilo:"সরছিলো", shortam:"সরতাম",
+    shorten:"সরতেন", shortachi:"সরতাছি", shortesi:"সরতেছি",
+    shorano:"সরানো", shoriye:"সরিয়ে", shorechi:"সরেছি",
+    shoreche:"সরেছে", shesh:"শেষ", sheshe:"শেষে", shesher:"শেষের",
+    sheshgulo:"শেষগুলো", sheshta:"শেষটা", sheshti:"শেষটি",
+    sheshei:"শেষেই", shesheo:"শেষেও", sheshporjonto:"শেষ পর্যন্ত",
+    sheshbar:"শেষবার", sheshbare:"শেষবারে", sheshdin:"শেষদিন",
+    sheshdine:"শেষদিনে", sheshkotha:"শেষকথা", sheshkothay:"শেষকথায়",
+    sheshmuhurto:"শেষমুহূর্ত", sheshmuhurte:"শেষমুহূর্তে",
+    nodi:"নদী", nodir:"নদীর", nodite:"নদীতে", nodigulo:"নদীগুলো",
+    nodita:"নদীটা", noditi:"নদীটি", jemon:"যেমন", jemoni:"যেমনই",
+    jemono:"যেমনও", jemonta:"যেমনটা", jemonti:"যেমনটি", jemne:"যেমনে",
+    boshe:"বসে", boshi:"বসি", bosho:"বসো", boshen:"বসেন", boshun:"বসুন",
+    boshbo:"বসব", boshbe:"বসবে", boshbi:"বসবি", boshba:"বসবা",
+    boshben:"বসবেন", boshmu:"বসমু", boshte:"বসতে", boshlam:"বসলাম",
+    boshlen:"বসলেন", boshli:"বসলি", boshlo:"বসলো", boshle:"বসলে",
+    boshche:"বসছে", boshchi:"বসছি", boshcho:"বসছো", boshchen:"বসছেন",
+    boshchilo:"বসছিলো", boshtam:"বসতাম", boshten:"বসতেন",
+    boshto:"বসতো", boshti:"বসতি", boshtachi:"বসতাছি",
+    boshtesi:"বসতেছি", bosha:"বসা", boshano:"বসানো", boshiye:"বসিয়ে",
+    boshechi:"বসেছি", bosheche:"বসেছে", boshechen:"বসেছেন",
+    boshechilo:"বসেছিলো", bosbo:"বসব", bosto:"বসতো",
+    chup:"চুপ", chupchap:"চুপচাপ", chupkore:"চুপ করে",
+    chupkorche:"চুপ করছে", chupkorchi:"চুপ করছি", chupkorcho:"চুপ করছো",
+    chupkorchen:"চুপ করছেন", chupkorchilo:"চুপ করছিলো",
+    chupkorte:"চুপ করতে", chupkorbo:"চুপ করব", chupkorbe:"চুপ করবে",
+    chupkorlam:"চুপ করলাম", chupkorlo:"চুপ করলো",
+    chupkorechi:"চুপ করেছি", chupkoreche:"চুপ করেছে",
+    pacche:"পাচ্ছে", pacchi:"পাচ্ছি", paccho:"পাচ্ছো", pacchen:"পাচ্ছেন",
+    pacchilo:"পাচ্ছিলো", nacche:"নাচ্ছে", nacchi:"নাচছি", naccho:"নাচছো",
+    nacchen:"নাচছেন", nacchilo:"নাচছিলো", khacche:"খাচ্ছে",
+    khacchi:"খাচ্ছি", khaccho:"খাচ্ছো", khacchen:"খাচ্ছেন",
+    khacchilo:"খাচ্ছিলো", shamne:"সামনে", shamner:"সামনের",
+    shamnei:"সামনেই", shamneo:"সামনেও", samne:"সামনে", samner:"সামনের",
+    samnei:"সামনেই", samneo:"সামনেও", dure:"দূরে", durer:"দূরের",
+    durei:"দূরেই", dureo:"দূরেও", durta:"দূরটা", durti:"দূরটি",
+    shashon:"শাসন", shashone:"শাসনে", shashoner:"শাসনের",
+    shilpir:"শিল্পীর", shilpike:"শিল্পীকে", shilpira:"শিল্পীরা",
+    shilpider:"শিল্পীদের", pareche:"পেরেছে", parechi:"পেরেছি",
+    parechen:"পেরেছেন", parechilo:"পেরেছিলো", shokalbela:"সকালবেলা",
+    shokalbelay:"সকালবেলায়", shokalbelai:"সকালবেলায়"    ,
+    khoma:"ক্ষমা", khomar:"ক্ষমার", khomay:"ক্ষমায়", khomai:"ক্ষমায়",
+    khomagulo:"ক্ষমাগুলো", khomata:"ক্ষমাটা", khomati:"ক্ষমাটি",
+    jetechi:"যেতেছি", jetecho:"যেতেছো", jetechen:"যেতেছেন",
+    jetechilo:"যেতেছিলো", jetechilen:"যেতেছিলেন",
+    jetechilam:"যেতেছিলাম", jetechili:"যেতেছিলি", jeteche:"যেতেছে",
+    jetachi:"যেতাছি", jetacho:"যেতাছো", jetachen:"যেতাছেন",
+    jetachilo:"যেতাছিলো", ashtechi:"আসতেছি", ashtecho:"আসতেছো",
+    ashtechen:"আসতেছেন", ashteche:"আসতেছে", ashtachilo:"আসতাছিলো",
+    ashtacho:"আসতাছো", ashtachen:"আসতাছেন",
+    ekjon:"একজন", ekjone:"একজনে", ekjoner:"একজনের", ekjonke:"একজনকে",
+    ekjonra:"একজনরা", ekjonder:"একজনদের", ekjonta:"একজনটা",
+    ekjonti:"একজনটি", ekjonei:"একজনেই", ekjoneo:"একজনেও",
+    ekjongulo:"একজনগুলো", jachcho:"যাচ্ছো", jachchi:"যাচ্ছি",
+    jachche:"যাচ্ছে", jachchen:"যাচ্ছেন", jachchilo:"যাচ্ছিলো",
+    jachchilen:"যাচ্ছিলেন", jachchilam:"যাচ্ছিলাম", jachchili:"যাচ্ছিলি",
+    jachchho:"যাচ্ছো", jachchhi:"যাচ্ছি", jachchhe:"যাচ্ছে",
+    jachchhen:"যাচ্ছেন", jachchhilo:"যাচ্ছিলো", school:"স্কুল",
+    schoole:"স্কুলে", schooler:"স্কুলের", schoolgulo:"স্কুলগুলো",
+    schoolta:"স্কুলটা", schoolti:"স্কুলটি", schoolei:"স্কুলেই",
+    schooleo:"স্কুলেও", colleger:"কলেজের", collegegulo:"কলেজগুলো",
+    collegeta:"কলেজটা", collegeti:"কলেজটি", collegee:"কলেজে",
+    poysa:"পয়সা", poysar:"পয়সার", poysagulo:"পয়সাগুলো",
+    poysata:"পয়সাটা", poysati:"পয়সাটি", poysay:"পয়সায়",
+    poysai:"পয়সায়", chinta:"চিন্তা", chintay:"চিন্তায়", chintai:"চিন্তায়",
+    chintar:"চিন্তার", chintagulo:"চিন্তাগুলো", chintata:"চিন্তাটা",
+    chintati:"চিন্তাটি", chintakore:"চিন্তা করে", chintakorche:"চিন্তা করছে",
+    chintakorchi:"চিন্তা করছি", chintakorcho:"চিন্তা করছো",
+    chintakorchen:"চিন্তা করছেন", chintakorchilo:"চিন্তা করছিলো",
+    chintakorte:"চিন্তা করতে", chintakorbo:"চিন্তা করব",
+    chintakorbe:"চিন্তা করবে", chintakorlam:"চিন্তা করলাম",
+    chintakorlo:"চিন্তা করলো", chintakorechi:"চিন্তা করেছি",
+    chintakoreche:"চিন্তা করেছে", chintito:"চিন্তিত",
+    bhorosha:"ভরসা", bhoroshay:"ভরসায়", bhoroshai:"ভরসায়",
+    bhoroshar:"ভরসার", bhoroshagulo:"ভরসাগুলো", bhoroshata:"ভরসাটা",
+    bhoroshati:"ভরসাটি", bhoroshakore:"ভরসা করে",
+    bhoroshakorche:"ভরসা করছে", bhoroshakorchi:"ভরসা করছি",
+    bhoroshakorcho:"ভরসা করছো", bhoroshakorchen:"ভরসা করছেন",
+    bhoroshakorchilo:"ভরসা করছিলো", bhoroshakorte:"ভরসা করতে",
+    bhoroshakorbo:"ভরসা করব", bhoroshakorbe:"ভরসা করবে",
+    bhoroshakorlam:"ভরসা করলাম", bhoroshakorlo:"ভরসা করলো",
+    bhoroshakorechi:"ভরসা করেছি", bhoroshakoreche:"ভরসা করেছে",
+    shotti:"সত্যি", shottio:"সত্যিই", shottita:"সত্যিটা",
+    shottiti:"সত্যিটি", shottigulo:"সত্যিগুলো", shottikore:"সত্যি করে",
+    shottikorche:"সত্যি করছে", shottikorchi:"সত্যি করছি",
+    shottikorcho:"সত্যি করছো", shottikorchen:"সত্যি করছেন",
+    shottikorchilo:"সত্যি করছিলো", shottikorte:"সত্যি করতে",
+    shottikorbo:"সত্যি করব", shottikorbe:"সত্যি করবে",
+    shottikorlam:"সত্যি করলাম", shottikorlo:"সত্যি করলো",
+    shottikorechi:"সত্যি করেছি", shottikoreche:"সত্যি করেছে",
+    sottor:"সত্যের", sotte:"সত্যে", sottogulo:"সত্যগুলো",
+    sottota:"সত্যটা", sottoti:"সত্যটি", sottei:"সত্যেই", sotteo:"সত্যেও",
+    sottokotha:"সত্যকথা", sottokothay:"সত্যকথায়",
+    sottokothai:"সত্যকথায়", sottokothar:"সত্যকথার",
+    pore:"পড়ে", porei:"পড়েই", poreo:"পড়েও", monepore:"মনে পড়ে",
+    moneporche:"মনে পড়ছে", moneporchi:"মনে পড়ছি", moneporcho:"মনে পড়ছো",
+    moneporchen:"মনে পড়ছেন", moneporchilo:"মনে পড়ছিলো",
+    moneporte:"মনে পড়তে", moneporbo:"মনে পড়ব", moneporbe:"মনে পড়বে",
+    moneporlam:"মনে পড়লাম", moneporlo:"মনে পড়লো",
+    moneporechi:"মনে পড়েছি", moneporeche:"মনে পড়েছে",
+    moneporechen:"মনে পড়েছেন", moneporechilo:"মনে পড়েছিলো",
+    ekta:"একটা", ekti:"একটি", ektai:"একটাই", ektao:"একটাও",
+    ektagulo:"একটাগুলো", duita:"দুইটা", duiti:"দুইটি", duitai:"দুইটাই",
+    duitao:"দুইটাও", tinta:"তিনটা", tinti:"তিনটি", tintai:"তিনটাই",
+    tintao:"তিনটাও", charta:"চারটা", charti:"চারটি", chartai:"চারটাই",
+    chartao:"চারটাও", pachtta:"পাঁচটা", pachtti:"পাঁচটি",
+    pachttai:"পাঁচটাই", pachttao:"পাঁচটাও", choyta:"ছয়টা",
+    choyti:"ছয়টি", choytai:"ছয়টাই", choytao:"ছয়টাও", shatta:"সাতটা",
+    shatti:"সাতটি", shattai:"সাতটাই", shattao:"সাতটাও", atta:"আটটা",
+    atti:"আটটি", attai:"আটটাই", attao:"আটটাও", noytta:"নয়টা",
+    noyttai:"নয়টাই", noyttao:"নয়টাও", doshta:"দশটা", doshti:"দশটি",
+    doshtai:"দশটাই", doshtao:"দশটাও", pach:"পাঁচ", shat:"সাত",
+    aat:"আট", dosh:"দশ", egaro:"এগারো", baro:"বারো", tero:"তেরো",
+    chouddo:"চৌদ্দ", ponero:"পনেরো", shotero:"সতেরো", atharo:"আঠারো",
+    unish:"উনিশ", bish:"বিশ", ekush:"একুশ", baish:"বাইশ", teish:"তেইশ",
+    chobbish:"চব্বিশ", pochish:"পঁচিশ", chabbish:"ছাব্বিশ",
+    shattaish:"সাতাশ", atthaish:"আটাশ", untirish:"ঊনত্রিশ",
+    tirish:"ত্রিশ", ektrish:"একত্রিশ", bottrish:"বত্রিশ",
+    tettrish:"তেত্রিশ", chouttrish:"চৌত্রিশ", poittrish:"পঁয়ত্রিশ",
+    chottrish:"ছত্রিশ", shaitrish:"সাঁইত্রিশ", athtrish:"আটত্রিশ",
+    unchollish:"ঊনচল্লিশ", chollish:"চল্লিশ", ekchollish:"একচল্লিশ",
+    biyallish:"বিয়াল্লিশ", tetallish:"তেতাল্লিশ", chuallish:"চুয়াল্লিশ",
+    poitallish:"পঁয়তাল্লিশ", chechallish:"ছেচল্লিশ",
+    shatchollish:"সাতচল্লিশ", atchollish:"আটচল্লিশ",
+    unoponchash:"ঊনপঞ্চাশ", ekanno:"একান্ন", bayanno:"বায়ান্ন",
+    tippanno:"তিপ্পান্ন", chuanno:"চুয়ান্ন", ponchanno:"পঞ্চান্ন",
+    chhappanno:"ছাপ্পান্ন", shatanno:"সাতান্ন", atanno:"আটান্ন",
+    unoshait:"ঊনষাট", shait:"ষাট", ekshotti:"একষট্টি",
+    bashotti:"বাষট্টি", teshotti:"তেষট্টি", choushotti:"চৌষট্টি",
+    poishotti:"পঁয়ষট্টি", chheshotti:"ছেষট্টি", shatshotti:"সাতষট্টি",
+    atshotti:"আটষট্টি", unoshottor:"ঊনসত্তর", shottor:"সত্তর",
+    ekattor:"একাত্তর", bahattor:"বাহাত্তর", tehattor:"তিয়াত্তর",
+    chuattor:"চুয়াত্তর", pochattor:"পঁচাত্তর", chhiattor:"ছিয়াত্তর",
+    shatattor:"সাতাত্তর", atattor:"আটাত্তর", unashi:"ঊনআশি",
+    ekashi:"একাশি", birashi:"বিরাশি", tirashi:"তিরাশি",
+    churashi:"চুরাশি", pochashi:"পঁচাশি", chhiyashi:"ছিয়াশি",
+    shatashi:"সাতাশি", atashi:"আটাশি", unonobboi:"ঊননব্বই",
+    nobboi:"নব্বই", ekanobboi:"একানব্বই", biranobboi:"বিরানব্বই",
+    tiranobboi:"তিরানব্বই", churanobboi:"চুরানব্বই",
+    pochanobboi:"পঁচানব্বই", chhiyanobboi:"ছিয়ানব্বই",
+    shatanobboi:"সাতানব্বই", atanobboi:"আটানব্বই",
+    niranobboi:"নিরানব্বই", eksho:"একশ", duisho:"দুইশ", tinsho:"তিনশ",
+    charsho:"চারশ", pachsho:"পাঁচশ", choysho:"ছয়শ", shatsho:"সাতশ",
+    aatsho:"আটশ", noysho:"নয়শ", hajar:"হাজার", hajare:"হাজারে",
+    hajarer:"হাজারের", hajargulo:"হাজারগুলো", hajarta:"হাজারটা",
+    hajarti:"হাজারটি", lakh:"লাখ", lakhe:"লাখে", lakher:"লাখের",
+    lakhgulo:"লাখগুলো", lakhta:"লাখটা", lakhti:"লাখটি", koti:"কোটি",
+    kotir:"কোটির", kotite:"কোটিতে", kotigulo:"কোটিগুলো",
+    kotita:"কোটিটা", kotiti:"কোটিটি", dhaka:"ঢাকা", dhakay:"ঢাকায়",
+    dhakai:"ঢাকায়", dhakar:"ঢাকার", dhakagulo:"ঢাকাগুলো",
+    dhakata:"ঢাকাটা", dhakati:"ঢাকাটি", kolkata:"কলকাতা",
+    kolkatay:"কলকাতায়", kolkatai:"কলকাতায়", kolkatar:"কলকাতার",
+    kolkatagulo:"কলকাতাগুলো", probash:"প্রবাস", probasher:"প্রবাসের",
+    probashgulo:"প্রবাসগুলো", probashta:"প্রবাসটা", probashti:"প্রবাসটি"
+
+  };
+
+  /* Verb endings: in korche / korte / korbo / korlam the stem
+     consonant keeps its own vowel (করছে, করতে, করব, করলাম), it does
+     not join into a conjunct (কর্ছে). Inserting an inherent o before
+     the ending makes the phonetic rules produce exactly that. */
+  var BN_SUFFIX = [
+    "tachilen", "tachilam", "tachilo", "tachili", "tachen", "tache",
+    "tachi", "tacho", "techilen", "techilam", "techilo", "techili",
+    "techen", "teche", "techi", "techo",
+    "chhilen", "chhilam", "chhilo", "chhili", "chhen", "chhe",
+    "chhi", "chho", "chilen", "chilam", "chilo", "chili", "chen",
+    "che", "chi", "cho", "tam", "ten", "lam", "len", "ben",
+    "bo", "be", "bi", "ba", "lo", "le", "li", "te", "mu"
+  ];
+  function bnBreakSuffix(word) {
+    var lower = word.toLowerCase();
+    for (var i = 0; i < BN_SUFFIX.length; i++) {
+      var suf = BN_SUFFIX[i];
+      if (lower.length > suf.length &&
+          lower.slice(lower.length - suf.length) === suf) {
+        var stemEnd = word.length - suf.length;
+        var before = word.charAt(stemEnd - 1);
+        if (/[bcdfghjklmnpqrstvwxyz]/i.test(before) &&
+            !(before.toLowerCase() === "c" && suf.slice(0, 2) === "ch")) {
+          return word.slice(0, stemEnd) + "o" + word.slice(stemEnd);
+        }
+        return word;
+      }
+    }
+    return word;
+  }
+
+  var BN_CONS = {
+    kkh:"ক্ষ", kSh:"ক্ষ", jNG:"জ্ঞ", chh:"ছ",
+    kh:"খ", gh:"ঘ", Ng:"ঙ", NG:"ঞ", ch:"ছ", jh:"ঝ", Th:"ঠ", Dh:"ঢ",
+    th:"থ", dh:"ধ", ph:"ফ", bh:"ভ", sh:"শ", Sh:"ষ", Rh:"ঢ়", gg:"জ্ঞ",
+    k:"ক", K:"ক", g:"গ", G:"গ", c:"চ", C:"চ", j:"জ", J:"জ", T:"ট",
+    D:"ড", N:"ণ", t:"ত", d:"দ", n:"ন", p:"প", P:"প", f:"ফ", F:"ফ",
+    b:"ব", B:"ব", v:"ভ", V:"ভ", m:"ম", M:"ম", z:"য", Z:"য", r:"র",
+    l:"ল", L:"ল", s:"স", S:"শ", h:"হ", R:"ড়", y:"য়", Y:"য়",
+    w:"ওয়", W:"ওয়", x:"ক্স", X:"ক্স", q:"ক", Q:"ক"
+  };
+  var BN_VOWEL = {
+    rri:["ঋ", "ৃ"], oi:["ঐ", "ৈ"], OI:["ঐ", "ৈ"], ou:["ঔ", "ৌ"],
+    OU:["ঔ", "ৌ"], aa:["আ", "া"], ii:["ঈ", "ী"], uu:["ঊ", "ূ"],
+    oo:["ও", "ো"], a:["আ", "া"], A:["আ", "া"], i:["ই", "ি"],
+    I:["ঈ", "ী"], u:["উ", "ু"], U:["ঊ", "ূ"], e:["এ", "ে"],
+    E:["এ", "ে"], o:["অ", ""], O:["ও", "ো"]
+  };
+  var BN_SIGN = { ng:"ং", H:"ঃ", "^":"ঁ" };
+
+  function bnTokens(word) {
+    var tokens = [], i = 0;
+    while (i < word.length) {
+      var three = word.slice(i, i + 3), two = word.slice(i, i + 2),
+          one = word.charAt(i), hit = null, len = 0, type = "";
+      if (BN_CONS[three]) { hit = BN_CONS[three]; len = 3; type = "c"; }
+      else if (BN_VOWEL[three]) { hit = BN_VOWEL[three]; len = 3; type = "v"; }
+      else if (BN_SIGN[two]) { hit = BN_SIGN[two]; len = 2; type = "s"; }
+      else if (BN_CONS[two]) { hit = BN_CONS[two]; len = 2; type = "c"; }
+      else if (BN_VOWEL[two]) { hit = BN_VOWEL[two]; len = 2; type = "v"; }
+      else if (BN_SIGN[one]) { hit = BN_SIGN[one]; len = 1; type = "s"; }
+      else if (BN_CONS[one]) { hit = BN_CONS[one]; len = 1; type = "c"; }
+      else if (BN_VOWEL[one]) { hit = BN_VOWEL[one]; len = 1; type = "v"; }
+      else if (one === "`") { hit = "্"; len = 1; type = "h"; }
+      else { hit = one; len = 1; type = "x"; }
+      tokens.push({ type: type, bn: hit, latin: word.slice(i, i + len) });
+      i += len;
+    }
+    return tokens;
+  }
+
+  function bnRender(word) {
+    if (!word) return "";
+    if (/^[A-Z]?[a-z]+$/.test(word)) {
+      var known = BN_WORDS[word.toLowerCase()];
+      if (known) return known;
+    }
+    /* Sentence-start capital (Tumi, Bhalo, Rate) reads as its
+       lowercase form; Avro capitals inside a word (koShTo,
+       bhalO) keep their Avro meaning. */
+    if (/^[A-Z][a-z]+$/.test(word)) {
+      word = word.charAt(0).toLowerCase() + word.slice(1);
+    }
+    /* kortesi / kortasi are করতেছি / করতাছি in casual spelling. */
+    word = word.replace(/(tesilen|tesilam|tesilo|tesili|tesen|tese|tesi|teso|tasen|tase|tasi|taso)$/i,
+      function (m) { return m.replace(/s/i, "ch"); });
+    var tokens = bnTokens(bnBreakSuffix(word));
+    var out = "", pending = false, pendingCluster = false, pendingBn = "",
+        pendingPrev = "start", prevType = "start", prevVowel = false;
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i], last = i === tokens.length - 1;
+      if (tok.type === "c") {
+        var cluster = pending;
+        /* ঙ / ঞ / ণ only join their own family (অঙ্গ, অঞ্চল,
+           কণ্ঠ); elsewhere they keep their vowel (বাঙলা). */
+        if (pending && pendingBn === "ঙ" &&
+            "কখগঘ".indexOf(tok.bn) < 0) cluster = false;
+        if (pending && pendingBn === "ঞ" &&
+            "চছজঝ".indexOf(tok.bn) < 0) cluster = false;
+        if (pending && pendingBn === "ণ" &&
+            "টঠডঢণয".indexOf(tok.bn) < 0) cluster = false;
+        if (cluster) out += "্";
+        out += tok.bn;
+        pending = true;
+        pendingBn = tok.bn;
+        pendingCluster = cluster;
+        pendingPrev = prevType;
+        prevVowel = false;
+      } else if (tok.type === "v") {
+        if (pending) {
+          if (tok.latin === "o") {
+            /* Word-final o after a simple consonant is ো
+               (bhalo ভালো, koro করো, holo হলো); after a conjunct
+               it stays inherent (shanto শান্ত, golpo গল্প,
+               kormo কর্ম), and Avro O always gives ো. */
+            if (last && !pendingCluster && pendingPrev !== "s" &&
+                pendingPrev !== "h") out += "ো";
+          } else {
+            out += tok.bn[1];
+          }
+        } else if (tok.latin === "o" && prevVowel) {
+          out += "ও"; /* khao খাও, nao নাও, deo দেও */
+        } else {
+          out += tok.bn[0];
+        }
+        pending = false;
+        prevVowel = true;
+      } else if (tok.type === "s") {
+        out += tok.bn;
+        pending = false;
+        prevVowel = false;
+      } else if (tok.type === "h") {
+        if (pending) out += "্";
+        pending = false;
+        prevVowel = false;
+      } else {
+        out += tok.bn;
+        pending = false;
+        prevVowel = false;
+      }
+      prevType = tok.type;
+    }
+    return out;
+  }
+  /* banglish-engine-end */
+
+  /* Live composition: the Latin letters of the word being typed
+     are kept in bnBuffer and the Bengali rendering in the box is
+     replaced on each keystroke, so kh -> খ, kha -> খা, khat ->
+     খাত, khata -> খাতা, and Backspace steps back one Latin letter. */
+  var bnBuffer = "", bnStart = 0, bnRendered = "";
+  function bnReset() { bnBuffer = ""; bnRendered = ""; }
+  function bnValid() {
+    return !!bnBuffer &&
+      box.selectionStart === bnStart + bnRendered.length &&
+      box.selectionEnd === bnStart + bnRendered.length &&
+      box.value.slice(bnStart, bnStart + bnRendered.length) === bnRendered;
+  }
+  function bnApply() {
+    var rendered = bnRender(bnBuffer);
+    box.setRangeText(rendered, bnStart, bnStart + bnRendered.length, "end");
+    bnRendered = rendered;
+    try { box.setSelectionRange(bnStart + rendered.length,
+                                bnStart + rendered.length); } catch (e) {}
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  var BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+  function bnInsertPlain(text) {
+    var start = box.selectionStart || 0, end = box.selectionEnd || 0;
+    box.setRangeText(text, start, end, "end");
+    try { box.setSelectionRange(start + text.length,
+                                start + text.length); } catch (e) {}
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  /* Returns true when the character was handled in Bangla mode. */
+  function bnHandleChar(ch) {
+    if (typingMode !== "bn" || !ch || ch.length !== 1) return false;
+    if (/[A-Za-z^`]/.test(ch)) {
+      if (!bnValid()) {
+        bnBuffer = "";
+        bnRendered = "";
+        bnStart = box.selectionStart || 0;
+        /* A selection is replaced by the new word. */
+        if ((box.selectionEnd || 0) > bnStart) {
+          box.setRangeText("", bnStart, box.selectionEnd, "end");
+        }
+      }
+      bnBuffer += ch;
+      bnApply();
+      return true;
+    }
+    bnReset();
+    if (/[0-9]/.test(ch)) {
+      bnInsertPlain(BN_DIGITS.charAt(Number(ch)));
+      return true;
+    }
+    if (ch === ".") {
+      var pos = box.selectionStart || 0;
+      var prev = box.value.charAt(pos - 1);
+      if (prev === "।" && box.selectionStart === box.selectionEnd) {
+        /* Second dot turns the danda into a plain full stop. */
+        box.setRangeText(".", pos - 1, pos, "end");
+        try { box.setSelectionRange(pos, pos); } catch (e) {}
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+        return true;
+      }
+      if (/[\u0980-\u09FF]/.test(prev) && !/[০-৯]/.test(prev)) {
+        bnInsertPlain("।");
+        return true;
+      }
+      return false; /* decimals, lists, English: plain dot */
+    }
+    return false;
+  }
+  function bnHandleBackspace() {
+    if (typingMode !== "bn" || !bnValid()) { bnReset(); return false; }
+    bnBuffer = bnBuffer.slice(0, -1);
+    bnApply();
+    if (!bnBuffer) bnReset();
+    return true;
+  }
+
+  function applyTypingMode(announce) {
+    var bn = typingMode === "bn";
+    if (typeBnBtn) {
+      typeBnBtn.classList.toggle("active", bn);
+      typeBnBtn.setAttribute("aria-pressed", bn ? "true" : "false");
+    }
+    if (typeEnBtn) {
+      typeEnBtn.classList.toggle("active", !bn);
+      typeEnBtn.setAttribute("aria-pressed", !bn ? "true" : "false");
+    }
+    box.placeholder = bn
+      ? "Bangla typing on \u2014 type Amar, it writes \u0986\u09AE\u09BE\u09B0. Or paste your full script here..."
+      : "Paste your full script here...";
+    bnReset();
+    if (announce) {
+      setStatus(bn
+        ? "Bangla typing on: type Amar on the English keyboard, it writes \u0986\u09AE\u09BE\u09B0. Press English in the toolbar for normal English."
+        : "English typing on: normal English letters. Press \u09AC\u09BE\u0982\u09B2\u09BE in the toolbar for Banglish typing.", true);
+    }
+  }
+  function setTypingMode(mode, announce) {
+    typingMode = mode === "en" ? "en" : "bn";
+    storeSet(TYPING_MODE_KEY, typingMode);
+    applyTypingMode(announce);
+  }
+  if (typeBnBtn) typeBnBtn.addEventListener("click", function () {
+    setTypingMode("bn", true); box.focus();
+  });
+  if (typeEnBtn) typeEnBtn.addEventListener("click", function () {
+    setTypingMode("en", true); box.focus();
+  });
+
+  box.addEventListener("keydown", function (event) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey &&
+        event.key === ".") {
+      event.preventDefault();
+      setTypingMode(typingMode === "bn" ? "en" : "bn", true);
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) { bnReset(); return; }
+    if (event.key === "Backspace") {
+      if (bnHandleBackspace()) event.preventDefault();
+      return;
+    }
+    if (event.key && event.key.length === 1) {
+      if (bnHandleChar(event.key)) event.preventDefault();
+      return;
+    }
+    bnReset(); /* arrows, Home/End, Delete, Tab, Escape... */
+  });
+  /* Phone keyboards often report no key on keydown; beforeinput
+     still carries the character. Desktop keydown above already
+     handled (and prevented) its character, so this never doubles. */
+  box.addEventListener("beforeinput", function (event) {
+    if (event.isComposing) return;
+    if (event.inputType === "insertText" && event.data &&
+        event.data.length === 1) {
+      if (bnHandleChar(event.data)) event.preventDefault();
+    } else if (event.inputType === "deleteContentBackward") {
+      if (bnHandleBackspace()) event.preventDefault();
+    } else if (event.inputType !== "insertText") {
+      bnReset();
+    }
+  });
+  box.addEventListener("mousedown", bnReset);
+  box.addEventListener("blur", function () { bnReset(); saveScript(); });
+  window.addEventListener("pagehide", saveScript);
+  window.addEventListener("beforeunload", saveScript);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) saveScript();
+  });
+
+  /* Restore the auto-saved script and typing mode before the
+     undo history starts, so reopening (or the menu resetting
+     this tool) brings the script back, cursor at the end. */
+  var savedMode = storeGet(TYPING_MODE_KEY);
+  if (savedMode === "en" || savedMode === "bn") typingMode = savedMode;
+  var savedScript = storeGet(SCRIPT_SAVE_KEY);
+  var restoredScript = false;
+  if (savedScript) {
+    box.value = savedScript;
+    restoredScript = true;
+    try { box.setSelectionRange(box.value.length, box.value.length); } catch (e) {}
+    box.scrollTop = box.scrollHeight;
+    if (autosaveState) {
+      autosaveState.textContent = "Saved script restored \u2713";
+      autosaveState.className = "autosave-state saved";
+    }
+  }
+  applyTypingMode(false);
+  if (restoredScript) {
+    setStatus("Your auto-saved script is back. It keeps saving automatically as you type.", true);
+  } else if (typingMode === "bn") {
+    setStatus("Bangla typing is on: type Amar, it writes \u0986\u09AE\u09BE\u09B0. Your script also saves automatically and comes back when you reopen.", true);
+  }
+
+
   function setStatus(message, ok) {
     status.textContent = message;
     status.className = "status" + (ok ? " ok" : "");
@@ -1687,7 +2663,7 @@
   }
   function needScript() {
     if (box.value.trim()) return false;
-    setStatus("Paste your script in the big box first.", false);
+    setStatus("Type or paste your script in the big box first.", false);
     box.focus();
     return true;
   }
@@ -1750,6 +2726,7 @@
     } catch (e) {}
     applyingHistory = false;
     refreshStats();
+    saveScript();
     updateHistoryButtons();
   }
   function replaceRange(start, end, text, selStart, selEnd) {
@@ -1759,6 +2736,7 @@
     try { box.setSelectionRange(selStart, selEnd); } catch (e) {}
     pushHistory();
     refreshStats();
+    saveScript();
   }
   function wrapMarker(marker) {
     var start = box.selectionStart || 0;
@@ -1868,7 +2846,7 @@
   if (toolbar) {
     toolbar.addEventListener("mousedown", function (event) {
       /* Keep the script selection alive while pressing a tool. */
-      if (event.target.closest(".tool-btn")) event.preventDefault();
+      if (event.target.closest(".tool-btn") || event.target.closest(".typing-btn")) event.preventDefault();
     });
   }
   undoBtn.addEventListener("click", function () { applyHistory(-1); });
@@ -1900,6 +2878,7 @@
 
   box.addEventListener("input", function () {
     refreshStats();
+    saveScript();
     if (!applyingHistory) scheduleHistory();
   });
   updateHistoryButtons();
@@ -1917,6 +2896,7 @@
     box.value = result.text;
     pushHistory();
     refreshStats();
+    saveScript();
     setStatus("Added " + result.added + (result.added === 1 ? " tag" : " tags") +
       ". Check them once, edit any tag you like, then download.", true);
   });
@@ -1932,6 +2912,7 @@
     box.value = result.text;
     pushHistory();
     refreshStats();
+    saveScript();
     setStatus("Removed " + result.removed + (result.removed === 1 ? " tag" : " tags") +
       ". Your script text is unchanged.", true);
   });
@@ -2064,6 +3045,7 @@
     try { box.setSelectionRange(cursor, cursor); } catch (e) {}
     if (cursor >= box.value.length - 1) box.scrollTop = box.scrollHeight;
     refreshStats();
+    saveScript();
     if (isFinal) {
       vtAnchor = cursor;
       vtSelEnd = cursor;
@@ -2467,6 +3449,17 @@
   }
 
   document.getElementById("teleprompterBtn").addEventListener("click", tpOpenPrompter);
+  /* SRT GENERATOR lives here now, under TELEPROMPTER, instead of
+     in the dashboard's left menu. The dashboard opens the full
+     SRT Generator tool; this editor stays loaded behind it, so
+     BACK TO SCRIPT EDITOR returns to the script exactly as left. */
+  document.getElementById("srtGenBtn").addEventListener("click", function () {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "my-tools:open-srt" }, "*");
+    } else {
+      setStatus("Open this Script Editor inside the dashboard to use the SRT Generator.", false);
+    }
+  });
   document.getElementById("tpCloseBtn").addEventListener("click", tpClosePrompter);
   document.getElementById("tpBackBtn").addEventListener("click", tpClosePrompter);
   tpPlayBtn.addEventListener("click", function () {
@@ -10720,11 +11713,44 @@
   /* ---------- stage / preview ---------- */
   .stage-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;background:#05080f;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}
   .stage-wrap.dragging{outline:2px dashed var(--accent);outline-offset:-8px}
-  .player{position:relative;line-height:0;max-width:100%}
+  .player{position:relative;line-height:0;max-width:100%;overflow:hidden}
   .player video{width:100%;height:100%;display:block;background:#000}
   .caption-layer{position:absolute;left:0;right:0;bottom:8%;display:flex;justify-content:center;pointer-events:none;line-height:1.28;padding:0 4%}
   .caption-box{font-family:var(--bn);text-align:center;white-space:pre-wrap;word-break:break-word;max-width:92%}
   .caption-box .w{border-radius:.18em;padding:0 .12em}
+
+  /* ---------- video effects + logo/text overlay (preview layers) ----------
+     These layers sit over the video, under the captions, exactly like
+     the export canvas paints them, so the preview matches the export. */
+  .fx-layer,.brand-layer{position:absolute;inset:0;pointer-events:none}
+  .fx-layer>div{position:absolute;inset:0;display:none}
+  .fx-layer>.fx-warmth{mix-blend-mode:soft-light}
+  .fx-layer>.fx-tint{mix-blend-mode:overlay}
+  .fx-layer>.fx-glow{mix-blend-mode:screen}
+  .fx-layer>.fx-grain{inset:-6%;mix-blend-mode:overlay;animation:grainShift .8s steps(4) infinite;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E")}
+  @keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-2%,1.5%)}50%{transform:translate(1.5%,-1%)}75%{transform:translate(-1%,-2%)}100%{transform:translate(0,0)}}
+  .brand-logo{position:absolute;display:none}
+  .brand-text{position:absolute;display:none;font-family:var(--bn);font-weight:700;line-height:1.25;white-space:nowrap;
+    text-shadow:0 2px 8px rgba(0,0,0,.8),0 0 3px rgba(0,0,0,.65)}
+  .brand-text.pill{background:rgba(0,0,0,.45);border-radius:.35em;padding:.14em .5em}
+
+  /* Effects preset chips, colour pickers, corner picker, logo row */
+  .sub-head{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+  .fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .fx-btn{background:var(--panel3);border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:4px;font-size:12px;font-weight:750;letter-spacing:.03em;text-transform:uppercase;line-height:1.25}
+  .fx-btn.selected{background:var(--accent);border-color:var(--accent);color:#ffffff}
+  .color-row{display:flex;align-items:center;gap:12px}
+  .color-row input[type=color]{width:64px;height:48px;flex:none;background:var(--panel3);border:1px solid var(--line2);border-radius:10px;padding:4px;cursor:pointer}
+  .color-row .color-name{font-size:13px;color:var(--muted);line-height:1.45}
+  .text-input{width:100%;min-height:48px;background:#0a1120;border:1px solid var(--line2);border-radius:10px;color:var(--text);font-family:var(--bn);font-size:15px;padding:0 12px}
+  .text-input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(47,123,255,.22)}
+  .pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .pos-grid button{background:var(--panel3);border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:0 6px;font-size:12.5px;font-weight:750;letter-spacing:.04em;text-transform:uppercase}
+  .pos-grid button.selected{background:var(--accent);border-color:var(--accent);color:#ffffff}
+  .logo-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .logo-thumb{width:56px;height:56px;flex:none;object-fit:contain;background:#0a1120;border:1px solid var(--line2);border-radius:10px;display:none}
+  .logo-row .logo-name{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dropzone{text-align:center;padding:44px 24px;max-width:560px}
   .dropzone .big{font-size:clamp(22px,4vw,32px);font-weight:800;margin:0 0 8px}
   .dropzone p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 20px}
@@ -10839,7 +11865,7 @@
     body.imported .stage-wrap{flex:none;height:46dvh;min-height:200px}
     .side{width:auto;flex:1;min-height:0;border-left:none;border-top:1px solid var(--line);overflow-y:auto}
   }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}.export-overlay,.export-ring,.export-anim svg,.export-dots i,.bar i{animation:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}.export-overlay,.export-ring,.export-anim svg,.export-dots i,.bar i,.fx-layer>.fx-grain{animation:none!important}}
 </style>
 </head>
 <body>
@@ -10865,13 +11891,24 @@
       <div class="stage-wrap" id="stageWrap">
         <div class="dropzone" id="dropzone">
           <p class="big">Choose both files above</p>
-          <p>First choose your long video and its SRT subtitle file at the top, then press <b>IMPORT FILES</b>. The editing screen opens after that, with 20 Premiere-style caption looks to preview live before exporting — everything runs on your own device, nothing is uploaded.</p>
+          <p>First choose your long video and its SRT subtitle file at the top, then press <b>IMPORT FILES</b>. The editing screen opens after that, with 20 Premiere-style caption looks, colour effects, and your own logo or channel name to preview live before exporting — everything runs on your own device, nothing is uploaded.</p>
           <p class="hint">You can also drag &amp; drop both files anywhere on this area, then press IMPORT FILES.</p>
         </div>
 
         <div class="player" id="player" hidden>
           <video id="video" controls playsinline preload="metadata"></video>
+          <div class="fx-layer" aria-hidden="true">
+            <div class="fx-warmth" id="fxWarmthLayer"></div>
+            <div class="fx-tint" id="fxTintLayer"></div>
+            <div class="fx-glow" id="fxGlowLayer"></div>
+            <div class="fx-vignette" id="fxVignetteLayer"></div>
+            <div class="fx-grain" id="fxGrainLayer"></div>
+          </div>
           <div class="caption-layer" id="captionLayer"><div class="caption-box" id="captionBox"></div></div>
+          <div class="brand-layer" aria-hidden="true">
+            <img class="brand-logo" id="brandLogo" alt="">
+            <span class="brand-text" id="brandText"></span>
+          </div>
         </div>
 
         <div class="export-overlay" id="exportOverlay" role="status" aria-live="polite">
@@ -10978,6 +12015,123 @@
       </section>
 
       <section>
+        <button class="section-toggle" type="button" aria-expanded="false" data-target="effectsBody"><span>Effects</span><span class="arrow">▾</span></button>
+        <div class="section-body" id="effectsBody" hidden>
+        <div class="fx-grid" id="fxPresets"></div>
+        <div class="ctl">
+          <label for="fxBrightness">Brightness <b id="fxBrightnessVal">100%</b></label>
+          <input type="range" id="fxBrightness" min="50" max="150" value="100" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxContrast">Contrast <b id="fxContrastVal">100%</b></label>
+          <input type="range" id="fxContrast" min="50" max="150" value="100" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxSaturation">Colour saturation <b id="fxSaturationVal">100%</b></label>
+          <input type="range" id="fxSaturation" min="0" max="200" value="100" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxWarmth">Warm / cool <b id="fxWarmthVal">0</b></label>
+          <input type="range" id="fxWarmth" min="-100" max="100" value="0" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxTintColor">Tint colour</label>
+          <div class="color-row">
+            <input type="color" id="fxTintColor" value="#ff9a3c">
+            <span class="color-name">Pick any colour, then raise the tint strength below to wash the video in it.</span>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="fxTintAmt">Tint strength <b id="fxTintAmtVal">0%</b></label>
+          <input type="range" id="fxTintAmt" min="0" max="100" value="0" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxVignette">Vignette (dark edges) <b id="fxVignetteVal">0%</b></label>
+          <input type="range" id="fxVignette" min="0" max="100" value="0" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxGrain">Film grain <b id="fxGrainVal">0%</b></label>
+          <input type="range" id="fxGrain" min="0" max="100" value="0" step="1">
+        </div>
+        <div class="ctl">
+          <label for="fxGlow">Soft glow <b id="fxGlowVal">0%</b></label>
+          <input type="range" id="fxGlow" min="0" max="100" value="0" step="1">
+        </div>
+        <p class="note" id="fxNote">Effects preview live on the video and are burned into the exported video, together with the captions.</p>
+        <button class="reset-btn" id="resetEffectsBtn" type="button" style="margin-top:12px">Reset effects</button>
+        </div>
+      </section>
+
+      <section>
+        <button class="section-toggle" type="button" aria-expanded="false" data-target="customizeBody"><span>Customize</span><span class="arrow">▾</span></button>
+        <div class="section-body" id="customizeBody" hidden>
+        <div class="sub-head" style="margin-top:0">Your logo</div>
+        <div class="logo-row">
+          <img class="logo-thumb" id="logoThumb" alt="">
+          <span class="logo-name" id="logoName">No logo chosen yet</span>
+        </div>
+        <div class="row-btns" style="margin:0 0 14px">
+          <button id="chooseLogoBtn" type="button">Choose logo image</button>
+          <button id="removeLogoBtn" type="button" disabled>Remove</button>
+        </div>
+        <div class="ctl">
+          <label>Logo position</label>
+          <div class="pos-grid" id="logoPosSeg">
+            <button type="button" data-pos="tl">Top left</button>
+            <button type="button" data-pos="tr" class="selected">Top right</button>
+            <button type="button" data-pos="bl">Bottom left</button>
+            <button type="button" data-pos="br">Bottom right</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="logoSize">Logo size <b id="logoSizeVal">14%</b></label>
+          <input type="range" id="logoSize" min="5" max="40" value="14" step="1">
+        </div>
+        <div class="ctl">
+          <label for="logoOpacity">Logo opacity <b id="logoOpacityVal">100%</b></label>
+          <input type="range" id="logoOpacity" min="10" max="100" value="100" step="1">
+        </div>
+        <div class="sub-head">Your text</div>
+        <div class="ctl">
+          <label for="brandTextInput">Channel name or any text</label>
+          <input class="text-input" type="text" id="brandTextInput" placeholder="e.g. Mon Gobhire" maxlength="60" autocomplete="off">
+        </div>
+        <div class="ctl">
+          <label>Text position</label>
+          <div class="pos-grid" id="textPosSeg">
+            <button type="button" data-pos="tl" class="selected">Top left</button>
+            <button type="button" data-pos="tr">Top right</button>
+            <button type="button" data-pos="bl">Bottom left</button>
+            <button type="button" data-pos="br">Bottom right</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label for="textSize">Text size <b id="textSizeVal">100%</b></label>
+          <input type="range" id="textSize" min="50" max="200" value="100" step="1">
+        </div>
+        <div class="ctl">
+          <label for="textOpacity">Text opacity <b id="textOpacityVal">100%</b></label>
+          <input type="range" id="textOpacity" min="10" max="100" value="100" step="1">
+        </div>
+        <div class="ctl">
+          <label for="brandTextColor">Text colour</label>
+          <div class="color-row">
+            <input type="color" id="brandTextColor" value="#ffffff">
+            <span class="color-name">Pick any colour for your channel name or text.</span>
+          </div>
+        </div>
+        <div class="ctl">
+          <label>Text background</label>
+          <div class="seg" id="textBgSeg">
+            <button type="button" data-bg="off" class="selected">Off</button>
+            <button type="button" data-bg="on">On</button>
+          </div>
+        </div>
+        <p class="note">Your logo and text stay on the video for the whole export, in the corner you choose.</p>
+        </div>
+      </section>
+
+      <section>
         <h2>SRT subtitles</h2>
         <div class="row-btns" style="margin-top:0">
           <button id="pasteToggleBtn" type="button">Paste SRT text</button>
@@ -10997,6 +12151,7 @@
 
 <input type="file" id="videoInput" accept="video/*,.mkv,.mov,.webm,.mp4" hidden>
 <input type="file" id="srtInput" accept=".srt,.vtt,text/plain" hidden>
+<input type="file" id="logoInput" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 
 <\script>
@@ -11242,6 +12397,7 @@ function fitPlayer(){
     player.style.height=Math.floor(vh*scale)+"px";
   }
   sizeCaption();
+  sizeBrandText();
 }
 video.addEventListener("loadedmetadata",function(){
   fitPlayer(); refreshCaption(true); updateExportSettingsUI();
@@ -11356,13 +12512,404 @@ $("resetAdjustBtn").addEventListener("click",function(){
   refreshCaption(true);
   toast("Adjust reset");
 });
+/* ---------------- video effects ---------------- */
+/* Colour grade + look effects applied to the video itself. The same
+   values drive the live preview (a CSS filter on the video plus blend
+   layers over it) and the export (the same filter and blends painted
+   on the export canvas), so what is previewed is what is burned in. */
+var FX_DEFAULTS={brightness:100,contrast:100,saturation:100,warmth:0,
+  tintAmt:0,tintColor:"#ff9a3c",vignette:0,grain:0,glow:0};
+var EFFECT_PRESETS=[
+ {id:"original",name:"Original",fx:{}},
+ {id:"cinematic",name:"Cinematic",fx:{brightness:98,contrast:118,saturation:82,warmth:-12,tintAmt:16,tintColor:"#0e7490",vignette:42,grain:14}},
+ {id:"warm",name:"Warm",fx:{brightness:104,contrast:106,saturation:116,warmth:55,tintAmt:10,tintColor:"#ff9a3c",vignette:18,glow:12}},
+ {id:"cool",name:"Cool",fx:{brightness:102,contrast:108,saturation:104,warmth:-55,tintAmt:10,tintColor:"#3b82f6",vignette:18,glow:8}},
+ {id:"vivid",name:"Vivid",fx:{brightness:103,contrast:116,saturation:152,warmth:8,vignette:12,glow:10}},
+ {id:"softglow",name:"Soft Glow",fx:{brightness:108,contrast:94,saturation:112,warmth:22,tintAmt:8,tintColor:"#ffb4a2",vignette:10,glow:55}},
+ {id:"vintage",name:"Vintage",fx:{brightness:104,contrast:92,saturation:68,warmth:42,tintAmt:18,tintColor:"#b45309",vignette:48,grain:38,glow:6}},
+ {id:"mono",name:"Black & White",fx:{brightness:102,contrast:118,saturation:0,vignette:30,grain:18}},
+ {id:"dramatic",name:"Dramatic",fx:{brightness:94,contrast:132,saturation:92,warmth:-18,tintAmt:14,tintColor:"#1e3a8a",vignette:62,grain:10}}
+];
+function fxSettings(){
+  return {
+    brightness:+$("fxBrightness").value,
+    contrast:+$("fxContrast").value,
+    saturation:+$("fxSaturation").value,
+    warmth:+$("fxWarmth").value,
+    tintAmt:+$("fxTintAmt").value,
+    tintColor:$("fxTintColor").value,
+    vignette:+$("fxVignette").value,
+    grain:+$("fxGrain").value,
+    glow:+$("fxGlow").value
+  };
+}
+function fxFilter(fx){
+  return "brightness("+(fx.brightness/100)+") contrast("+(fx.contrast/100)+
+    ") saturate("+(fx.saturation/100)+")";
+}
+function fxWarmthColor(fx){return fx.warmth>=0?"#ff8c3b":"#3b82f6";}
+function applyFxPreview(){
+  var fx=fxSettings();
+  video.style.filter=(fx.brightness===100&&fx.contrast===100&&fx.saturation===100)
+    ?"":fxFilter(fx);
+  var w=$("fxWarmthLayer");
+  if(fx.warmth!==0){
+    w.style.display="block";
+    w.style.background=fxWarmthColor(fx);
+    w.style.opacity=Math.abs(fx.warmth)/100*0.85;
+  }else w.style.display="none";
+  var t=$("fxTintLayer");
+  if(fx.tintAmt>0){
+    t.style.display="block";
+    t.style.background=fx.tintColor;
+    t.style.opacity=fx.tintAmt/100*0.8;
+  }else t.style.display="none";
+  var g=$("fxGlowLayer");
+  if(fx.glow>0){
+    var blur=Math.max(6,Math.round((player.clientHeight||360)*0.02));
+    var bf="blur("+blur+"px) brightness(1.18) saturate(1.25)";
+    g.style.display="block";
+    g.style.opacity=fx.glow/100*0.75;
+    g.style.backdropFilter=bf;
+    g.style.webkitBackdropFilter=bf;
+  }else g.style.display="none";
+  var v=$("fxVignetteLayer");
+  if(fx.vignette>0){
+    v.style.display="block";
+    v.style.background="radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,"+
+      (fx.vignette/100*0.88)+") 100%)";
+  }else v.style.display="none";
+  var gr=$("fxGrainLayer");
+  if(fx.grain>0){
+    gr.style.display="block";
+    gr.style.opacity=fx.grain/100*0.55;
+  }else gr.style.display="none";
+}
+function syncFxLabels(){
+  var fx=fxSettings();
+  $("fxBrightnessVal").textContent=fx.brightness+"%";
+  $("fxContrastVal").textContent=fx.contrast+"%";
+  $("fxSaturationVal").textContent=fx.saturation+"%";
+  $("fxWarmthVal").textContent=fx.warmth===0?"0":
+    (fx.warmth>0?"Warm "+fx.warmth:"Cool "+(-fx.warmth));
+  $("fxTintAmtVal").textContent=fx.tintAmt+"%";
+  $("fxVignetteVal").textContent=fx.vignette+"%";
+  $("fxGrainVal").textContent=fx.grain+"%";
+  $("fxGlowVal").textContent=fx.glow+"%";
+}
+function markFxPreset(id){
+  Array.prototype.forEach.call($("fxPresets").children,function(c){
+    var on=c.dataset.fx===id;
+    c.classList.toggle("selected",on);
+    c.setAttribute("aria-pressed",on?"true":"false");
+  });
+}
+function setFx(fx){
+  var v={},k;
+  for(k in FX_DEFAULTS)v[k]=FX_DEFAULTS[k];
+  if(fx)for(k in fx)v[k]=fx[k];
+  $("fxBrightness").value=v.brightness;
+  $("fxContrast").value=v.contrast;
+  $("fxSaturation").value=v.saturation;
+  $("fxWarmth").value=v.warmth;
+  $("fxTintAmt").value=v.tintAmt;
+  $("fxTintColor").value=v.tintColor;
+  $("fxVignette").value=v.vignette;
+  $("fxGrain").value=v.grain;
+  $("fxGlow").value=v.glow;
+  syncFxLabels();
+  applyFxPreview();
+}
+EFFECT_PRESETS.forEach(function(p){
+  var b=document.createElement("button");
+  b.type="button";
+  b.className="fx-btn"+(p.id==="original"?" selected":"");
+  b.dataset.fx=p.id;
+  b.setAttribute("aria-pressed",p.id==="original"?"true":"false");
+  b.textContent=p.name;
+  b.addEventListener("click",function(){
+    markFxPreset(p.id);
+    setFx(p.fx);
+  });
+  $("fxPresets").appendChild(b);
+});
+["fxBrightness","fxContrast","fxSaturation","fxWarmth","fxTintAmt",
+ "fxVignette","fxGrain","fxGlow"].forEach(function(id){
+  $(id).addEventListener("input",function(){
+    markFxPreset("");
+    syncFxLabels();
+    applyFxPreview();
+  });
+});
+$("fxTintColor").addEventListener("input",function(){
+  markFxPreset("");
+  if(fxSettings().tintAmt===0){
+    /* Picking a colour with no strength yet would look like nothing
+       happened, so give it a visible starting strength. */
+    $("fxTintAmt").value=35;
+    syncFxLabels();
+  }
+  applyFxPreview();
+});
+$("resetEffectsBtn").addEventListener("click",function(){
+  markFxPreset("original");
+  setFx({});
+  toast("Effects reset");
+});
+/* Honest note if this browser cannot paint the colour grade into the
+   export canvas (older Safari): preview still works, and the tint,
+   vignette, grain, logo and text still export. */
+try{
+  var fxTestCtx=document.createElement("canvas").getContext("2d");
+  if(!("filter" in fxTestCtx)){
+    $("fxNote").textContent="Effects preview live here, but this browser cannot burn the brightness / contrast / saturation grade into the export. Use Chrome or Edge for the full effect in the exported video. Tint, vignette, grain, logo and text still export.";
+  }
+}catch(e){}
+
+/* ---------------- customize: own logo + text overlay ---------------- */
+var logoURL=null, logoPos="tr", textPos="tl", textBg=false;
+function brandSettings(){
+  return {
+    hasLogo:!!logoURL,
+    logoPos:logoPos,
+    logoSize:+$("logoSize").value/100,
+    logoOpacity:+$("logoOpacity").value/100,
+    text:$("brandTextInput").value.trim(),
+    textPos:textPos,
+    textSize:+$("textSize").value/100,
+    textOpacity:+$("textOpacity").value/100,
+    textColor:$("brandTextColor").value,
+    textBg:textBg
+  };
+}
+function cornerStyle(el,pos){
+  el.style.left=el.style.right=el.style.top=el.style.bottom="auto";
+  if(pos==="tl"||pos==="bl")el.style.left="3%"; else el.style.right="3%";
+  if(pos==="tl"||pos==="tr")el.style.top="3.5%"; else el.style.bottom="3.5%";
+}
+function sizeBrandText(){
+  var h=player.clientHeight;
+  if(!h)return;
+  $("brandText").style.fontSize=(h*0.045*brandSettings().textSize)+"px";
+}
+function applyBrandPreview(){
+  var b=brandSettings();
+  var img=$("brandLogo");
+  if(b.hasLogo){
+    img.style.display="block";
+    img.style.width=(b.logoSize*100)+"%";
+    img.style.opacity=b.logoOpacity;
+    cornerStyle(img,b.logoPos);
+  }else img.style.display="none";
+  var tx=$("brandText");
+  if(b.text){
+    tx.style.display="block";
+    tx.textContent=b.text;
+    tx.style.color=b.textColor;
+    tx.style.opacity=b.textOpacity;
+    tx.classList.toggle("pill",b.textBg);
+    cornerStyle(tx,b.textPos);
+    sizeBrandText();
+  }else tx.style.display="none";
+}
+function removeLogo(){
+  if(logoURL)URL.revokeObjectURL(logoURL);
+  logoURL=null;
+  $("brandLogo").removeAttribute("src");
+  var thumb=$("logoThumb");
+  thumb.removeAttribute("src");
+  thumb.style.display="none";
+  $("logoName").textContent="No logo chosen yet";
+  $("removeLogoBtn").disabled=true;
+  applyBrandPreview();
+}
+$("chooseLogoBtn").addEventListener("click",function(){$("logoInput").click();});
+$("logoInput").addEventListener("change",function(){
+  var f=this.files[0];
+  this.value="";
+  if(!f)return;
+  if(logoURL)URL.revokeObjectURL(logoURL);
+  logoURL=URL.createObjectURL(f);
+  $("brandLogo").src=logoURL;
+  var thumb=$("logoThumb");
+  thumb.src=logoURL;
+  thumb.style.display="block";
+  $("logoName").textContent=f.name;
+  $("removeLogoBtn").disabled=false;
+  applyBrandPreview();
+  toast("Logo added — choose its corner, size and opacity");
+});
+$("brandLogo").addEventListener("error",function(){
+  if(logoURL){
+    removeLogo();
+    toast("That image could not be opened. Try a PNG or JPG logo.");
+  }
+});
+$("removeLogoBtn").addEventListener("click",function(){
+  removeLogo();
+  toast("Logo removed");
+});
+function wirePosSeg(id,setter){
+  Array.prototype.forEach.call($(id).children,function(btn){
+    btn.addEventListener("click",function(){
+      setter(btn.dataset.pos);
+      Array.prototype.forEach.call($(id).children,function(c){
+        c.classList.toggle("selected",c===btn);
+      });
+      applyBrandPreview();
+    });
+  });
+}
+wirePosSeg("logoPosSeg",function(p){logoPos=p;});
+wirePosSeg("textPosSeg",function(p){textPos=p;});
+Array.prototype.forEach.call($("textBgSeg").children,function(btn){
+  btn.addEventListener("click",function(){
+    textBg=btn.dataset.bg==="on";
+    Array.prototype.forEach.call($("textBgSeg").children,function(c){
+      c.classList.toggle("selected",c===btn);
+    });
+    applyBrandPreview();
+  });
+});
+[["logoSize","logoSizeVal"],["logoOpacity","logoOpacityVal"],
+ ["textSize","textSizeVal"],["textOpacity","textOpacityVal"]].forEach(function(cfg){
+  $(cfg[0]).addEventListener("input",function(){
+    $(cfg[1]).textContent=this.value+"%";
+    applyBrandPreview();
+  });
+});
+$("brandTextInput").addEventListener("input",applyBrandPreview);
+$("brandTextColor").addEventListener("input",applyBrandPreview);
+
+/* Paint one export frame's video with the effects, in the same order
+   as the preview layers: graded video, soft glow, warmth, tint,
+   vignette, grain. Captions and logo/text are painted after this, so
+   they stay crisp on top. With no effect active this is just the
+   plain video draw the export always did. */
+var grainTile=null, grainPattern=null, vignetteCache={key:"",grad:null};
+function drawVideoWithEffects(ctx,W,H,fx){
+  var graded=fx.brightness!==100||fx.contrast!==100||fx.saturation!==100;
+  if(graded&&"filter" in ctx)ctx.filter=fxFilter(fx);
+  ctx.drawImage(video,0,0,W,H);
+  ctx.filter="none";
+  if(fx.glow>0){
+    ctx.save();
+    ctx.globalCompositeOperation="screen";
+    ctx.globalAlpha=fx.glow/100*0.75;
+    if("filter" in ctx){
+      ctx.filter=fxFilter(fx)+" blur("+
+        Math.max(6,Math.round(Math.min(W,H)*0.02))+
+        "px) brightness(1.18) saturate(1.25)";
+    }
+    ctx.drawImage(video,0,0,W,H);
+    ctx.restore();
+    ctx.filter="none";
+  }
+  if(fx.warmth!==0){
+    ctx.save();
+    ctx.globalCompositeOperation="soft-light";
+    ctx.globalAlpha=Math.abs(fx.warmth)/100*0.85;
+    ctx.fillStyle=fxWarmthColor(fx);
+    ctx.fillRect(0,0,W,H);
+    ctx.restore();
+  }
+  if(fx.tintAmt>0){
+    ctx.save();
+    ctx.globalCompositeOperation="overlay";
+    ctx.globalAlpha=fx.tintAmt/100*0.8;
+    ctx.fillStyle=fx.tintColor;
+    ctx.fillRect(0,0,W,H);
+    ctx.restore();
+  }
+  if(fx.vignette>0){
+    var key=W+"x"+H+"|"+fx.vignette;
+    if(vignetteCache.key!==key){
+      var r=Math.sqrt(W*W+H*H)/2;
+      var grad=ctx.createRadialGradient(W/2,H/2,r*0.52,W/2,H/2,r);
+      grad.addColorStop(0,"rgba(0,0,0,0)");
+      grad.addColorStop(1,"rgba(0,0,0,"+(fx.vignette/100*0.88)+")");
+      vignetteCache={key:key,grad:grad};
+    }
+    ctx.fillStyle=vignetteCache.grad;
+    ctx.fillRect(0,0,W,H);
+  }
+  if(fx.grain>0){
+    if(!grainTile){
+      grainTile=document.createElement("canvas");
+      grainTile.width=256; grainTile.height=256;
+      var gg=grainTile.getContext("2d");
+      var img=gg.createImageData(256,256), d=img.data;
+      for(var i=0;i<d.length;i+=4){
+        var v=(Math.random()*255)|0;
+        d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=255;
+      }
+      gg.putImageData(img,0,0);
+      grainPattern=ctx.createPattern(grainTile,"repeat");
+    }
+    ctx.save();
+    ctx.globalCompositeOperation="overlay";
+    ctx.globalAlpha=fx.grain/100*0.55;
+    /* A fresh random offset each frame makes the grain move like
+       film instead of sitting still. */
+    ctx.translate(-((Math.random()*256)|0),-((Math.random()*256)|0));
+    ctx.fillStyle=grainPattern;
+    ctx.fillRect(0,0,W+256,H+256);
+    ctx.restore();
+  }
+}
+/* Paint the logo and/or text into an export frame, in the chosen
+   corner, matching the preview overlay. */
+function drawBrand(ctx,W,H){
+  var b=brandSettings();
+  var mx=W*0.03, my=H*0.035;
+  var img=$("brandLogo");
+  if(b.hasLogo&&img.naturalWidth>0&&img.naturalHeight>0){
+    var lw=W*b.logoSize;
+    var lh=lw*img.naturalHeight/img.naturalWidth;
+    var lx=(b.logoPos==="tl"||b.logoPos==="bl")?mx:W-mx-lw;
+    var ly=(b.logoPos==="tl"||b.logoPos==="tr")?my:H-my-lh;
+    ctx.save();
+    ctx.globalAlpha=b.logoOpacity;
+    ctx.drawImage(img,lx,ly,lw,lh);
+    ctx.restore();
+  }
+  if(b.text){
+    var fontPx=H*0.045*b.textSize;
+    ctx.save();
+    ctx.font='700 '+fontPx+'px "Hind Siliguri","Noto Sans Bengali","SolaimanLipi",sans-serif';
+    ctx.textBaseline="top";
+    var tw=ctx.measureText(b.text).width;
+    var padX=b.textBg?fontPx*0.5:0, padY=b.textBg?fontPx*0.14:0;
+    var boxW=tw+padX*2, boxH=fontPx*1.25+padY*2;
+    var bx=(b.textPos==="tl"||b.textPos==="bl")?mx:W-mx-boxW;
+    var by=(b.textPos==="tl"||b.textPos==="tr")?my:H-my-boxH;
+    ctx.globalAlpha=b.textOpacity;
+    if(b.textBg){
+      ctx.fillStyle="rgba(0,0,0,.45)";
+      roundRect(ctx,bx,by,boxW,boxH,fontPx*0.35);
+      ctx.fill();
+    }
+    ctx.shadowColor="rgba(0,0,0,.8)";
+    ctx.shadowBlur=fontPx*0.22;
+    ctx.shadowOffsetY=fontPx*0.05;
+    ctx.fillStyle=b.textColor;
+    ctx.fillText(b.text,bx+padX,by+padY+fontPx*0.06);
+    ctx.restore();
+  }
+}
+
 /* collapsible sections (arrow show / hide) */
 Array.prototype.forEach.call(document.querySelectorAll(".section-toggle"),function(btn){
   btn.addEventListener("click",function(){
-    var body=$(btn.dataset.target);
     var open=btn.getAttribute("aria-expanded")==="true";
-    btn.setAttribute("aria-expanded",open?"false":"true");
-    body.hidden=open;
+    /* One section open at a time: opening Adjust, Effects or
+       Customize closes the other two. Pressing the open one
+       closes it. */
+    Array.prototype.forEach.call(document.querySelectorAll(".section-toggle"),function(other){
+      var willOpen=other===btn&&!open;
+      other.setAttribute("aria-expanded",willOpen?"true":"false");
+      $(other.dataset.target).hidden=!willOpen;
+    });
   });
 });
 
@@ -11804,7 +13351,10 @@ function startExport(choice){
     if(now-lastDraw<FRAME_MS-2)return;
     lastDraw=now-((now-lastDraw)%FRAME_MS);
     var t=video.currentTime;
-    ctx.drawImage(video,0,0,W,H);
+    /* Effects are painted into every exported frame under the
+       captions; the logo/text overlay goes on top. Settings are
+       read live, so they match the preview exactly. */
+    drawVideoWithEffects(ctx,W,H,fxSettings());
     var key=captionKey(t);
     if(key!==capKey){
       capKey=key;
@@ -11812,6 +13362,7 @@ function startExport(choice){
       drawCaption(capCtx,W,H,t);
     }
     ctx.drawImage(capCanvas,0,0);
+    drawBrand(ctx,W,H);
     if(now-lastDom>=250){
       lastDom=now;
       var d=video.duration||0;
@@ -12985,7 +14536,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
       tagline: "Paste a script, add emotion tags, download TXT",
       desc: "Paste your full script, add ElevenLabs-style emotion tags automatically, edit any tag, then download the finished script as a TXT file.",
       chips: ["Emotion tags", "Downloads TXT"],
-      keywords: "script editor emotion tags elevenlabs txt download paste voice narration sad whispers sighs teleprompter read aloud practice voiceover",
+      keywords: "script editor emotion tags elevenlabs txt download paste voice narration sad whispers sighs teleprompter read aloud practice voiceover srt generator subtitle captions",
       icon: "script",
       accent: "#38bdf8",
       sourceId: "src-script"
@@ -13015,7 +14566,10 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
     {
       id: "srt",
       name: "SRT Generator",
-      tagline: "Audio + script in, timed .srt captions out",
+      /* No left-menu entry: opened from the SRT GENERATOR button
+         inside Script Editor, under TELEPROMPTER. */
+      hiddenFromMenu: true,
+      tagline: "Inside Script Editor — audio + script in, timed .srt captions out",
       desc: "Choose your audio, paste the script, and generate captions timed to the voice. Edit each line while listening.",
       chips: ["Audio + script", "Max 6 words a line"],
       keywords: "srt subtitle subtitles captions caption audio script generate timing voice",
@@ -13027,9 +14581,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
       id: "video",
       name: "Video Caption",
       tagline: "Burn styled captions into your video",
-      desc: "Import a video and its SRT file, pick from 20 caption styles, adjust the position and look, choose the export resolution and format (MP4 or WebM), then export the finished video with captions burned in.",
-      chips: ["Video + SRT file", "20 caption styles", "MP4 / WebM export"],
-      keywords: "video caption captions burn styles style export mp4 webm resolution 1080p 720p 480p premiere subtitle",
+      desc: "Import a video and its SRT file, pick from 20 caption styles, adjust the position and look, add colour effects, put your own logo or channel name on the video, choose the export resolution and format (MP4 or WebM), then export the finished video with everything burned in.",
+      chips: ["Video + SRT file", "20 caption styles", "Effects + logo / text", "MP4 / WebM export"],
+      keywords: "video caption captions burn styles style export mp4 webm resolution 1080p 720p 480p premiere subtitle effects filter colour color grade tint vignette grain glow logo watermark channel name overlay customize",
       icon: "video",
       accent: "#38bdf8",
       sourceId: "src-video"
@@ -13343,6 +14897,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
     label.textContent = "My tools";
     nav.appendChild(label);
     TOOLS.forEach(function (tool) {
+      if (tool.hiddenFromMenu) return;
       nav.appendChild(makeNavItem(tool.id, tool.name, tool.icon, true));
     });
     /* Settings lives merged with the Collapse menu in the sidebar foot,
@@ -13364,7 +14919,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
       .replace(/<\\script/g, "<" + "script");
   }
 
-  function openTool(tool) {
+  function openTool(tool, keepExisting) {
     var wrap = $("frameWrap");
     /* Every press of a tool's option — in the left menu, on its home
        card, or in search — resets that tool completely and brings it
@@ -13374,26 +14929,34 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
        other bit of state go with it, and a brand-new frame loads the
        tool from scratch. This also runs when the tool is already open
        and its option is pressed again. */
-    if (loadedTools[tool.id]) {
-      loadedTools[tool.id].remove();
-      delete loadedTools[tool.id];
+    if (keepExisting && loadedTools[tool.id]) {
+      /* Coming back from the SRT Generator: the Script Editor
+         frame was kept loaded behind it, so the script returns
+         exactly as it was left — no reset. */
+      setPopupScreen(false);
+      $("frameLoading").hidden = true;
+    } else {
+      if (loadedTools[tool.id]) {
+        loadedTools[tool.id].remove();
+        delete loadedTools[tool.id];
+      }
+      /* A fresh tool never starts under a leftover popup blur. */
+      setPopupScreen(false);
+      var frame = document.createElement("iframe");
+      frame.title = tool.name;
+      frame.setAttribute("allow", "microphone; fullscreen; autoplay");
+      frame.setAttribute("allowfullscreen", "");
+      frame.hidden = true;
+      wrap.appendChild(frame);
+      loadedTools[tool.id] = frame;
+      $("frameLoading").hidden = false;
+      frame.addEventListener("load", function () {
+        if (currentView === tool.id) $("frameLoading").hidden = true;
+        markToolOpen(tool.id);
+      });
+      /* srcdoc keeps the whole tool inside this one file. */
+      frame.srcdoc = toolSource(tool);
     }
-    /* A fresh tool never starts under a leftover popup blur. */
-    setPopupScreen(false);
-    var frame = document.createElement("iframe");
-    frame.title = tool.name;
-    frame.setAttribute("allow", "microphone; fullscreen; autoplay");
-    frame.setAttribute("allowfullscreen", "");
-    frame.hidden = true;
-    wrap.appendChild(frame);
-    loadedTools[tool.id] = frame;
-    $("frameLoading").hidden = false;
-    frame.addEventListener("load", function () {
-      if (currentView === tool.id) $("frameLoading").hidden = true;
-      markToolOpen(tool.id);
-    });
-    /* srcdoc keeps the whole tool inside this one file. */
-    frame.srcdoc = toolSource(tool);
     Object.keys(loadedTools).forEach(function (id) {
       loadedTools[id].hidden = id !== tool.id;
     });
@@ -13406,6 +14969,9 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
        panel above the caption styles, and only appears after files
        are imported. */
     $("toolBarSub").hidden = tool.id === "script" || tool.id === "video" || tool.id === "srt" || tool.id === "voice" || tool.id === "thumbnail";
+    /* SRT Generator is reached from inside Script Editor, so it
+       carries the way back; every other tool hides the button. */
+    $("toolBarBackBtn").hidden = tool.id !== "srt";
   }
 
   /* A full-screen popup — Text to Speech VOICE & MODEL / VOICE
@@ -13424,6 +14990,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
   }
 
   window.addEventListener("message", function (e) {
+    if (e.data && e.data.type === "my-tools:open-srt") {
+      var scriptFrame = loadedTools.script;
+      if (scriptFrame && e.source === scriptFrame.contentWindow) showView("srt");
+      return;
+    }
     if (!e.data || (e.data.type !== "my-tools:popup-open" &&
                     e.data.type !== "my-tools:popup-close")) return;
     /* Text to Speech popups and the Script Editor teleprompter
@@ -13449,7 +15020,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
     }
   }
 
-  function showView(viewId) {
+  function showView(viewId, keepExisting) {
     /* Leaving Text to Speech stops its playback and cancels any
        ElevenLabs generation, so credits are never spent behind
        another tool. The saved API key stays on this device. */
@@ -13462,12 +15033,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
     $("view-home").hidden = viewId !== "home";
     $("view-settings").hidden = viewId !== "settings";
     $("view-tool").hidden = !tool;
+    /* The SRT Generator has no menu entry of its own — it lives
+       inside Script Editor, so that entry stays highlighted. */
+    var activeId = viewId === "srt" ? "script" : viewId;
     Object.keys(navButtons).forEach(function (id) {
-      navButtons[id].classList.toggle("active", id === viewId);
-      if (id === viewId) navButtons[id].setAttribute("aria-current", "page");
+      navButtons[id].classList.toggle("active", id === activeId);
+      if (id === activeId) navButtons[id].setAttribute("aria-current", "page");
       else navButtons[id].removeAttribute("aria-current");
     });
-    if (tool) openTool(tool);
+    if (tool) openTool(tool, keepExisting);
     hideSearchResults();
     hideBell();
   }
@@ -13556,6 +15130,10 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
     $("bellPanel").hidden = !open;
     this.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) $("bellDot").hidden = true;
+  });
+
+  $("toolBarBackBtn").addEventListener("click", function () {
+    showView("script", true);
   });
 
   /* ---------- Start ---------- */
